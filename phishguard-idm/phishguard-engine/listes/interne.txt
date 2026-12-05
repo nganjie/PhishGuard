@@ -1,0 +1,2 @@
+# Signalements internes de l'organisation (une URL ou un domaine par ligne)
+phishing-test-enspd.com

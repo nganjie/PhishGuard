@@ -1,0 +1,87 @@
+// =====================================================================
+//  PhishGuard DSL - syntaxe concrète textuelle du métamodèle PhishGuard
+//  Le métamodèle n'est PAS généré par Xtext : on IMPORTE phishguard.ecore
+//  (chapitre 3), pour que le même modèle traverse toute la chaîne.
+// =====================================================================
+grammar cm.enspd.phishguard.dsl.PhishGuardDsl with org.eclipse.xtext.common.Terminals
+
+import "http://enspd.cm/phishguard"
+import "http://www.eclipse.org/emf/2002/Ecore" as ecore
+
+// ---------------- Racine ----------------
+PolitiqueDetection returns PolitiqueDetection:
+    'politique' name=ID '{'
+        'seuils' 'suspect' seuilSuspect=INT 'dangereux' seuilDangereux=INT
+        (marques+=Marque | listes+=ListeMots)*
+        regles+=Regle+
+    '}';
+
+// ---------------- Référentiels ----------------
+Marque returns Marque:
+    'marque' name=ID (libelle=STRING)?
+        'domaines' domainesOfficiels+=STRING (',' domainesOfficiels+=STRING)*;
+
+ListeMots returns ListeMots:
+    'mots' name=ID '=' '[' mots+=STRING (',' mots+=STRING)* ']';
+
+// ---------------- Règles ----------------
+Regle returns Regle:
+    'regle' name=ID (desactivee?='desactivee')? '{'
+        ('description' description=STRING)?
+        'si' operateur=Operateur '{'
+            conditions+=Condition+
+        '}'
+        'alors' 'score' score=INT 'niveau' severite=Severite 'action' action=Action
+    '}';
+
+// Condition est abstraite : une alternative par sous-classe concrète
+Condition returns Condition:
+      ImitationMarque
+    | AgeDomaine
+    | ExtensionSuspecte
+    | MotsDansUrl
+    | SansHttps
+    | AdresseIP
+    | LongueurUrl
+    | Raccourcisseur
+    | ListeNoire;
+
+ImitationMarque returns ImitationMarque:
+    'imite' marque=[Marque|ID] ('distance' distanceMax=INT)?;
+
+AgeDomaine returns AgeDomaine:
+    'domaine_recent' joursMax=INT 'jours';
+
+ExtensionSuspecte returns ExtensionSuspecte:
+    'extension_parmi' '[' extensions+=STRING (',' extensions+=STRING)* ']';
+
+MotsDansUrl returns MotsDansUrl:
+    'url_contient' liste=[ListeMots|ID];
+
+SansHttps returns SansHttps:
+    {SansHttps} 'sans_https';
+
+AdresseIP returns AdresseIP:
+    {AdresseIP} 'hote_ip';
+
+LongueurUrl returns LongueurUrl:
+    'url_longueur' '>' max=INT;
+
+Raccourcisseur returns Raccourcisseur:
+    {Raccourcisseur} 'lien_raccourci';
+
+ListeNoire returns ListeNoire:
+    'liste_noire' source=SourceListe;
+
+// ---------------- Énumérations (littéraux du métamodèle) ----------------
+enum Operateur returns Operateur:
+    ET='toutes' | OU='au_moins_une';
+
+enum Severite returns Severite:
+    FAIBLE='faible' | MOYENNE='moyenne' | ELEVEE='elevee' | CRITIQUE='critique';
+
+enum Action returns Action:
+    JOURNALISER='journaliser' | ALERTER='alerter' | BLOQUER='bloquer';
+
+enum SourceListe returns SourceListe:
+    PHISHTANK='phishtank' | OPENPHISH='openphish' | URLHAUS='urlhaus' | INTERNE='interne';

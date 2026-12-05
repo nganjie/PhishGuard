@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<moteur:Moteur xmlns:xmi="http://www.omg.org/XMI" xmlns:moteur="http://enspd.cm/phishguard/moteur" nomPolitique="ProtectionCameroun" nomPaquetage="cm.enspd.phishguard.generated" nomClasse="ProtectionCamerounMoteur" seuilSuspect="40" seuilDangereux="70" xmi:version="2.0">
+  <referentiels nomConstante="DOMAINES_MTN" valeurs="mtn.cm mtn.com"/>
+  <referentiels nomConstante="DOMAINES_ORANGE" valeurs="orange.cm orange.com"/>
+  <referentiels nomConstante="DOMAINES_AFRILAND" valeurs="afrilandfirstbank.com"/>
+  <referentiels nomConstante="MOTS_MOTSSENSIBLES" type="MOTS" valeurs="login verify verification secure update password compte bonus gagnant momo pin"/>
+  <referentiels nomConstante="EXTENSIONS_EXTENSIONABUSEE_1" type="EXTENSIONS" valeurs=".xyz .top .click .tk .buzz"/>
+  <classes identifiant="ImitationMobileMoney" nomClasse="ImitationMobileMoneyRegle" description="Domaine non officiel qui imite MTN ou Orange" score="60" niveau="CRITIQUE" action="BLOQUER">
+    <verifications methode="imiteMarque" libelle="imite la marque MTN" referentiel="//@referentiels.0" arguments="Referentiels.DOMAINES_MTN 2"/>
+    <verifications methode="imiteMarque" libelle="imite la marque Orange" referentiel="//@referentiels.1" arguments="Referentiels.DOMAINES_ORANGE 2"/>
+  </classes>
+  <classes identifiant="ImitationBanque" nomClasse="ImitationBanqueRegle" description="Domaine non officiel qui imite une banque locale" score="60" niveau="CRITIQUE" action="BLOQUER" conjonction="true">
+    <verifications methode="imiteMarque" libelle="imite la marque Afriland" referentiel="//@referentiels.2" arguments="Referentiels.DOMAINES_AFRILAND 2"/>
+  </classes>
+  <classes identifiant="DomaineTropRecent" nomClasse="DomaineTropRecentRegle" description="Domaine enregistre il y a moins de 30 jours" score="25" niveau="MOYENNE" action="ALERTER" conjonction="true">
+    <verifications methode="domaineRecent" libelle="domaine cree il y a moins de 30 jours" arguments="30"/>
+  </classes>
+  <classes identifiant="ListeNoireConnue" nomClasse="ListeNoireConnueRegle" description="URL deja signalee dans une liste publique de phishing" score="100" niveau="CRITIQUE" action="BLOQUER">
+    <verifications methode="presentDansListeNoire" libelle="present dans la liste noire PHISHTANK" arguments="SourceListe.PHISHTANK"/>
+    <verifications methode="presentDansListeNoire" libelle="present dans la liste noire OPENPHISH" arguments="SourceListe.OPENPHISH"/>
+    <verifications methode="presentDansListeNoire" libelle="present dans la liste noire INTERNE" arguments="SourceListe.INTERNE"/>
+  </classes>
+  <classes identifiant="ExtensionAbusee" nomClasse="ExtensionAbuseeRegle" description="Extension souvent utilisee par les fraudeurs + mot sensible" score="45" niveau="ELEVEE" action="ALERTER" conjonction="true">
+    <verifications methode="extensionParmi" libelle="extension de domaine suspecte" referentiel="//@referentiels.4" arguments="Referentiels.EXTENSIONS_EXTENSIONABUSEE_1"/>
+    <verifications methode="urlContientMot" libelle="mot sensible dans l'URL (MotsSensibles)" referentiel="//@referentiels.3" arguments="Referentiels.MOTS_MOTSSENSIBLES"/>
+  </classes>
+  <classes identifiant="HoteAdresseIP" nomClasse="HoteAdresseIPRegle" description="Le lien pointe vers une adresse IP au lieu d'un nom de domaine" score="35" niveau="MOYENNE" action="ALERTER" conjonction="true">
+    <verifications methode="hoteEstAdresseIP" libelle="adresse IP a la place d'un nom de domaine"/>
+  </classes>
+  <classes identifiant="FormulaireNonChiffre" nomClasse="FormulaireNonChiffreRegle" description="Page sensible servie sans HTTPS" score="30" niveau="MOYENNE" action="ALERTER" conjonction="true">
+    <verifications methode="sansHttps" libelle="connexion non chiffree (pas de HTTPS)"/>
+    <verifications methode="urlContientMot" libelle="mot sensible dans l'URL (MotsSensibles)" referentiel="//@referentiels.3" arguments="Referentiels.MOTS_MOTSSENSIBLES"/>
+  </classes>
+  <classes identifiant="LienMasque" nomClasse="LienMasqueRegle" description="Lien raccourci ou URL anormalement longue" score="15" niveau="FAIBLE" action="JOURNALISER">
+    <verifications methode="lienRaccourci" libelle="lien raccourci qui masque la destination"/>
+    <verifications methode="urlPlusLongueQue" libelle="URL de plus de 120 caracteres" arguments="120"/>
+  </classes>
+</moteur:Moteur>

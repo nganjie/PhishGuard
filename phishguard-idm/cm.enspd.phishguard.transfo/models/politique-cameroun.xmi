@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<phishguard:PolitiqueDetection xmlns:xmi="http://www.omg.org/XMI" xmlns:phishguard="http://enspd.cm/phishguard" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="ProtectionCameroun" xmi:version="2.0">
+  <marques name="MTN" libelle="MTN Mobile Money" domainesOfficiels="mtn.cm mtn.com"/>
+  <marques name="Orange" libelle="Orange Money" domainesOfficiels="orange.cm orange.com"/>
+  <marques name="Afriland" libelle="Afriland First Bank" domainesOfficiels="afrilandfirstbank.com"/>
+  <listes name="MotsSensibles" mots="login verify verification secure update password compte bonus gagnant momo pin"/>
+  <regles name="ImitationMobileMoney" description="Domaine non officiel qui imite MTN ou Orange" operateur="OU" score="60" severite="CRITIQUE" action="BLOQUER">
+    <conditions xsi:type="phishguard:ImitationMarque" marque="//@marques.0"/>
+    <conditions xsi:type="phishguard:ImitationMarque" marque="//@marques.1"/>
+  </regles>
+  <regles name="ImitationBanque" description="Domaine non officiel qui imite une banque locale" score="60" severite="CRITIQUE" action="BLOQUER">
+    <conditions xsi:type="phishguard:ImitationMarque" marque="//@marques.2"/>
+  </regles>
+  <regles name="DomaineTropRecent" description="Domaine enregistre il y a moins de 30 jours" score="25" severite="MOYENNE" action="ALERTER">
+    <conditions xsi:type="phishguard:AgeDomaine" joursMax="30"/>
+  </regles>
+  <regles name="ListeNoireConnue" description="URL deja signalee dans une liste publique de phishing" operateur="OU" score="100" severite="CRITIQUE" action="BLOQUER">
+    <conditions xsi:type="phishguard:ListeNoire"/>
+    <conditions xsi:type="phishguard:ListeNoire" source="OPENPHISH"/>
+    <conditions xsi:type="phishguard:ListeNoire" source="INTERNE"/>
+  </regles>
+  <regles name="ExtensionAbusee" description="Extension souvent utilisee par les fraudeurs + mot sensible" score="45" severite="ELEVEE" action="ALERTER">
+    <conditions xsi:type="phishguard:ExtensionSuspecte" extensions=".xyz .top .click .tk .buzz"/>
+    <conditions xsi:type="phishguard:MotsDansUrl" liste="//@listes.0"/>
+  </regles>
+  <regles name="HoteAdresseIP" description="Le lien pointe vers une adresse IP au lieu d'un nom de domaine" score="35" severite="MOYENNE" action="ALERTER">
+    <conditions xsi:type="phishguard:AdresseIP"/>
+  </regles>
+  <regles name="FormulaireNonChiffre" description="Page sensible servie sans HTTPS" score="30" severite="MOYENNE" action="ALERTER">
+    <conditions xsi:type="phishguard:SansHttps"/>
+    <conditions xsi:type="phishguard:MotsDansUrl" liste="//@listes.0"/>
+  </regles>
+  <regles name="LienMasque" description="Lien raccourci ou URL anormalement longue" operateur="OU" score="15">
+    <conditions xsi:type="phishguard:Raccourcisseur"/>
+    <conditions xsi:type="phishguard:LongueurUrl" max="120"/>
+  </regles>
+</phishguard:PolitiqueDetection>

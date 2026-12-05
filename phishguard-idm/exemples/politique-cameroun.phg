@@ -1,0 +1,81 @@
+// Politique de détection PhishGuard - contexte camerounais
+// Texte conforme à la grammaire PhishGuardDsl.xtext
+politique ProtectionCameroun {
+    seuils suspect 40 dangereux 70
+
+    marque MTN "MTN Mobile Money" domaines "mtn.cm", "mtn.com"
+    marque Orange "Orange Money" domaines "orange.cm", "orange.com"
+    marque Afriland "Afriland First Bank" domaines "afrilandfirstbank.com"
+
+    mots MotsSensibles = ["login", "verify", "verification", "secure", "update", "password", "compte", "bonus", "gagnant", "momo", "pin"]
+
+    regle ImitationMobileMoney {
+        description "Domaine non officiel qui imite MTN ou Orange"
+        si au_moins_une {
+            imite MTN distance 2
+            imite Orange distance 2
+        }
+        alors score 60 niveau critique action bloquer
+    }
+
+    regle ImitationBanque {
+        description "Domaine non officiel qui imite une banque locale"
+        si toutes {
+            imite Afriland distance 2
+        }
+        alors score 60 niveau critique action bloquer
+    }
+
+    regle DomaineTropRecent {
+        description "Domaine enregistre il y a moins de 30 jours"
+        si toutes {
+            domaine_recent 30 jours
+        }
+        alors score 25 niveau moyenne action alerter
+    }
+
+    regle ListeNoireConnue {
+        description "URL deja signalee dans une liste publique de phishing"
+        si au_moins_une {
+            liste_noire phishtank
+            liste_noire openphish
+            liste_noire interne
+        }
+        alors score 100 niveau critique action bloquer
+    }
+
+    regle ExtensionAbusee {
+        description "Extension souvent utilisee par les fraudeurs + mot sensible"
+        si toutes {
+            extension_parmi [".xyz", ".top", ".click", ".tk", ".buzz"]
+            url_contient MotsSensibles
+        }
+        alors score 45 niveau elevee action alerter
+    }
+
+    regle HoteAdresseIP {
+        description "Le lien pointe vers une adresse IP au lieu d'un nom de domaine"
+        si toutes {
+            hote_ip
+        }
+        alors score 35 niveau moyenne action alerter
+    }
+
+    regle FormulaireNonChiffre {
+        description "Page sensible servie sans HTTPS"
+        si toutes {
+            sans_https
+            url_contient MotsSensibles
+        }
+        alors score 30 niveau moyenne action alerter
+    }
+
+    regle LienMasque {
+        description "Lien raccourci ou URL anormalement longue"
+        si au_moins_une {
+            lien_raccourci
+            url_longueur > 120
+        }
+        alors score 15 niveau faible action journaliser
+    }
+}

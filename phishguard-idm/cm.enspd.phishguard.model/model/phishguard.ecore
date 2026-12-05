@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="phishguard" nsURI="http://enspd.cm/phishguard" nsPrefix="phishguard">
+  <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+    <details key="invocationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+    <details key="settingDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+    <details key="validationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+  </eAnnotations>
+  <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+    <details key="documentation" value="PIM de la plateforme PhishGuard : politiques de détection des URL de phishing en temps réel."/>
+  </eAnnotations>
+
+  <eClassifiers xsi:type="ecore:EClass" name="PolitiqueDetection">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="seuilsCoherents nomsReglesUniques nomsMarquesUniques"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="seuilsCoherents" value="seuilSuspect > 0 and seuilSuspect &lt; seuilDangereux and seuilDangereux &lt;= 100"/>
+      <details key="nomsReglesUniques" value="regles->isUnique(name)"/>
+      <details key="nomsMarquesUniques" value="marques->isUnique(name)"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="seuilSuspect" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt" defaultValueLiteral="40"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="seuilDangereux" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt" defaultValueLiteral="70"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="marques" upperBound="-1" eType="#//Marque" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="listes" upperBound="-1" eType="#//ListeMots" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="regles" lowerBound="1" upperBound="-1" eType="#//Regle" containment="true"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="Marque">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="domainesValides"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="domainesValides" value="domainesOfficiels->forAll(d | d.indexOf('.') > 1 and d.indexOf(' ') = 0 and d = d.toLowerCase())"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="libelle" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="domainesOfficiels" lowerBound="1" upperBound="-1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="ListeMots">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="motsNonVides"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="motsNonVides" value="mots->forAll(m | m.size() >= 3)"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="mots" lowerBound="1" upperBound="-1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="Regle">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="scoreValide blocageReserveAuxMenacesGraves"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="scoreValide" value="score >= 1 and score &lt;= 100"/>
+      <details key="blocageReserveAuxMenacesGraves" value="action = Action::BLOQUER implies (severite = Severite::ELEVEE or severite = Severite::CRITIQUE)"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="description" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="desactivee" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean" defaultValueLiteral="false"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operateur" lowerBound="1" eType="#//Operateur" defaultValueLiteral="ET"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="score" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="severite" lowerBound="1" eType="#//Severite"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="action" lowerBound="1" eType="#//Action"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="conditions" lowerBound="1" upperBound="-1" eType="#//Condition" containment="true"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="Condition" abstract="true"/>
+
+  <eClassifiers xsi:type="ecore:EClass" name="ImitationMarque" eSuperTypes="#//Condition">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="distanceRaisonnable"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="distanceRaisonnable" value="distanceMax >= 1 and distanceMax &lt;= 3"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="marque" lowerBound="1" eType="#//Marque"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="distanceMax" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt" defaultValueLiteral="2"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="AgeDomaine" eSuperTypes="#//Condition">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="joursPositifs"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="joursPositifs" value="joursMax > 0 and joursMax &lt;= 365"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="joursMax" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="ExtensionSuspecte" eSuperTypes="#//Condition">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="extensionsCommencentParPoint"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="extensionsCommencentParPoint" value="extensions->forAll(e | e.startsWith('.') and e.size() >= 2)"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="extensions" lowerBound="1" upperBound="-1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="MotsDansUrl" eSuperTypes="#//Condition">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="liste" lowerBound="1" eType="#//ListeMots"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="SansHttps" eSuperTypes="#//Condition"/>
+
+  <eClassifiers xsi:type="ecore:EClass" name="AdresseIP" eSuperTypes="#//Condition"/>
+
+  <eClassifiers xsi:type="ecore:EClass" name="LongueurUrl" eSuperTypes="#//Condition">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="longueurPlausible"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="longueurPlausible" value="max >= 30"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="max" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="Raccourcisseur" eSuperTypes="#//Condition"/>
+
+  <eClassifiers xsi:type="ecore:EClass" name="ListeNoire" eSuperTypes="#//Condition">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="source" lowerBound="1" eType="#//SourceListe"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EEnum" name="Operateur">
+    <eLiterals name="ET"/>
+    <eLiterals name="OU" value="1"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="Severite">
+    <eLiterals name="FAIBLE"/>
+    <eLiterals name="MOYENNE" value="1"/>
+    <eLiterals name="ELEVEE" value="2"/>
+    <eLiterals name="CRITIQUE" value="3"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="Action">
+    <eLiterals name="JOURNALISER"/>
+    <eLiterals name="ALERTER" value="1"/>
+    <eLiterals name="BLOQUER" value="2"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="SourceListe">
+    <eLiterals name="PHISHTANK"/>
+    <eLiterals name="OPENPHISH" value="1"/>
+    <eLiterals name="URLHAUS" value="2"/>
+    <eLiterals name="INTERNE" value="3"/>
+  </eClassifiers>
+</ecore:EPackage>

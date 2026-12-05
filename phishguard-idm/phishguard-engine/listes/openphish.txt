@@ -1,0 +1,1 @@
+# Flux openphish : à remplir par téléchargement périodique (voir README)

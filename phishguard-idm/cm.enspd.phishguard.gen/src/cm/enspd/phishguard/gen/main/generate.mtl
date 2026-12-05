@@ -1,0 +1,115 @@
+[comment encoding = UTF-8 /]
+[comment]
+  Générateur Acceleo : PSM moteur (moteur.ecore) -> code Java du moteur de détection.
+  Cible : dossier src-gen/ du projet phishguard-engine.
+  Le code écrit à la main est dans src/ (runtime) ou dans les zones protégées.
+[/comment]
+[module generate('http://enspd.cm/phishguard/moteur')]
+
+[comment ===================== Queries ===================== /]
+
+[query public chemin(m : Moteur) : String =
+	m.nomPaquetage.substituteAll('.', '/') /]
+
+[query public cheminFichier(m : Moteur, nom : String) : String =
+	m.chemin().concat('/').concat(nom).concat('.java') /]
+
+[comment ===================== Point d'entrée ===================== /]
+
+[template public generateMoteur(m : Moteur)]
+[comment @main/]
+[genReferentiels(m)/]
+[genClasseMoteur(m)/]
+[for (c : ClasseRegle | m.classes)]
+[genRegle(c, m)/]
+[/for]
+[/template]
+
+[comment ===================== Référentiels ===================== /]
+
+[template public genReferentiels(m : Moteur)]
+[file (m.cheminFichier('Referentiels'), false, 'UTF-8')]
+package [m.nomPaquetage/];
+
+import java.util.List;
+
+/**
+ * Référentiels de la politique [m.nomPolitique/].
+ * FICHIER GÉNÉRÉ PAR ACCELEO - NE PAS MODIFIER À LA MAIN.
+ */
+public final class Referentiels {
+
+    private Referentiels() { }
+[for (r : Referentiel | m.referentiels)]
+
+    /** Référentiel de type [r.type/]. */
+    public static final List<String> [r.nomConstante/] = List.of([for (v : String | r.valeurs) separator(', ')]"[v/]"[/for]);
+[/for]
+}
+[/file]
+[/template]
+
+[comment ===================== Classe moteur ===================== /]
+
+[template public genClasseMoteur(m : Moteur)]
+[file (m.cheminFichier(m.nomClasse), false, 'UTF-8')]
+package [m.nomPaquetage/];
+
+import cm.enspd.phishguard.runtime.ContexteUrl;
+import cm.enspd.phishguard.runtime.MoteurDetection;
+
+/**
+ * Moteur de détection de la politique [m.nomPolitique/] ([m.classes->size()/] règles).
+ * FICHIER GÉNÉRÉ PAR ACCELEO - seules les zones « user code » sont conservées.
+ */
+public class [m.nomClasse/] extends MoteurDetection {
+
+    public [m.nomClasse/]() {
+        super("[m.nomPolitique/]", [m.seuilSuspect/], [m.seuilDangereux/]);
+[for (c : ClasseRegle | m.classes)]
+        enregistrer(new [c.nomClasse/]());
+[/for]
+        // [protected ('regles-manuelles')]
+        // Ajoutez ici des règles écrites à la main, ex. : enregistrer(new MaRegle());
+        // [/protected]
+    }
+
+    @Override
+    protected boolean estListeBlanche(ContexteUrl ctx) {
+        // [protected ('liste-blanche')]
+        return false;
+        // [/protected]
+    }
+}
+[/file]
+[/template]
+
+[comment ===================== Une classe par règle ===================== /]
+
+[template public genRegle(c : ClasseRegle, m : Moteur)]
+[file (m.cheminFichier(c.nomClasse), false, 'UTF-8')]
+package [m.nomPaquetage/];
+
+import cm.enspd.phishguard.runtime.ActionRegle;
+import cm.enspd.phishguard.runtime.Niveau;
+import cm.enspd.phishguard.runtime.RegleDetection;
+import cm.enspd.phishguard.runtime.SourceListe;
+import cm.enspd.phishguard.runtime.Verifications;
+
+/**
+ * Règle « [c.identifiant/] » : [c.description/]
+ * Combinaison : [if (c.conjonction)]toutes les vérifications (ET)[else]au moins une vérification (OU)[/if].
+ * FICHIER GÉNÉRÉ PAR ACCELEO - NE PAS MODIFIER À LA MAIN.
+ */
+public class [c.nomClasse/] extends RegleDetection {
+
+    public [c.nomClasse/]() {
+        super("[c.identifiant/]", "[c.description/]", [c.score/],
+              Niveau.[c.niveau/], ActionRegle.[c.action/], [c.conjonction/]);
+[for (v : Verification | c.verifications)]
+        verifier("[v.libelle/]", ctx -> Verifications.[v.methode/](ctx[for (a : String | v.arguments)], [a/][/for]));
+[/for]
+    }
+}
+[/file]
+[/template]

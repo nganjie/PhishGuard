@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard - vérification et alertes en direct</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #1d2330; }
+  header { background: #13203a; color: #fff; padding: 14px 24px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px 24px; }
+  section { background: #fff; border-radius: 8px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  textarea { width: 100%; height: 90px; font: inherit; box-sizing: border-box; }
+  button { margin-top: 8px; padding: 8px 16px; background: #13203a; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+  .carte { border-left: 6px solid #999; padding: 8px 10px; margin: 8px 0; background: #fafafa; }
+  .SUR { border-color: #2e8b57; } .SUSPECT { border-color: #e69500; } .DANGEREUX { border-color: #c62828; }
+  .verdict { font-weight: 700; } small { color: #555; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><strong>PhishGuard</strong> — détection des URL de phishing en temps réel</header>
+<main>
+  <section>
+    <h3>Vérifier un lien ou un message</h3>
+    <textarea id="saisie" placeholder="Collez un lien, ou un SMS / message WhatsApp entier"></textarea>
+    <button onclick="verifier()">Analyser</button>
+    <div id="resultat"></div>
+  </section>
+  <section>
+    <h3>Alertes en direct</h3>
+    <small id="etat">connexion…</small>
+    <div id="flux"></div>
+  </section>
+</main>
+<script>
+function carte(r) {
+  const d = document.createElement('div');
+  d.className = 'carte ' + r.verdict;
+  const raisons = r.regles.map(x => x.regle + ' : ' + x.raisons.join(', ')).join('<br>');
+  d.innerHTML = '<span class="verdict"></span> — score ' + r.score + ' — ' + r.decision +
+                '<br><small class="u"></small><br><small>' + (raisons || 'aucune règle déclenchée') + '</small>';
+  d.querySelector('.verdict').textContent = r.verdict;
+  d.querySelector('.u').textContent = r.url + ' (' + r.dureeMs + ' ms)';
+  return d;
+}
+async function verifier() {
+  const texte = document.getElementById('saisie').value.trim();
+  const zone = document.getElementById('resultat');
+  zone.innerHTML = '';
+  if (!texte) return;
+  const rep = await fetch('/api/message', { method: 'POST', body: texte });
+  const json = await rep.json();
+  if (json.liens.length === 0) { zone.textContent = 'Aucun lien trouvé.'; return; }
+  json.liens.forEach(r => zone.appendChild(carte(r)));
+}
+const flux = new EventSource('/api/flux');
+flux.onopen = () => document.getElementById('etat').textContent = 'connecté';
+flux.onmessage = e => {
+  const r = JSON.parse(e.data);
+  if (r.verdict === 'SUR') return;
+  const zone = document.getElementById('flux');
+  zone.insertBefore(carte(r), zone.firstChild);
+};
+</script>
+</body>
+</html>

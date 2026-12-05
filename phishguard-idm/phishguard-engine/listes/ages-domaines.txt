@@ -1,0 +1,7 @@
+# Âges connus (domaine jours) - utilisés hors ligne et pour la démo.
+# En production : lancer avec -Dphishguard.rdap=true pour interroger RDAP.
+mtn-momo-bonus.xyz 3
+0range-money.top 6
+afrilandfirstbnk.com 12
+orange-recettes-cuisine.com 2400
+mtn.cm 9000

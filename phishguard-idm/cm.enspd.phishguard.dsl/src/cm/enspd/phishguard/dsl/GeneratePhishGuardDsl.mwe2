@@ -1,0 +1,33 @@
+module cm.enspd.phishguard.dsl.GeneratePhishGuardDsl
+
+import org.eclipse.xtext.xtext.generator.*
+import org.eclipse.xtext.xtext.generator.model.project.*
+
+var rootPath = ".."
+
+Workflow {
+	component = XtextGenerator {
+		configuration = {
+			project = StandardProjectConfig {
+				baseName = "cm.enspd.phishguard.dsl"
+				rootPath = rootPath
+				eclipsePlugin = { enabled = true }
+				createEclipseMetaData = true
+			}
+			code = {
+				encoding = "UTF-8"
+				lineDelimiter = "\n"
+				fileHeader = "/*\n * Généré par Xtext \${version}\n */"
+				preferXtendStubs = false
+			}
+		}
+		language = StandardLanguage {
+			name = "cm.enspd.phishguard.dsl.PhishGuardDsl"
+			fileExtensions = "phg"
+			// Le métamodèle est IMPORTÉ (chapitre 3), pas généré par Xtext
+			referencedResource = "platform:/resource/cm.enspd.phishguard.model/model/phishguard.genmodel"
+			serializer = { generateStub = false }
+			validator = { }
+		}
+	}
+}

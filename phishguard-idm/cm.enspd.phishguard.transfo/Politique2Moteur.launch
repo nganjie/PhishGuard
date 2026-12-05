@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<launchConfiguration type="org.eclipse.m2m.atl.adt.launching.atlTransformation">
+<stringAttribute key="ATL File Name" value="/cm.enspd.phishguard.transfo/transformations/Politique2Moteur.atl"/>
+<stringAttribute key="AtlVM" value="EMF-specific VM"/>
+<mapAttribute key="Input">
+<mapEntry key="IN" value="PG"/>
+</mapAttribute>
+<mapAttribute key="Output">
+<mapEntry key="OUT" value="MT"/>
+</mapAttribute>
+<mapAttribute key="Path">
+<mapEntry key="IN" value="/cm.enspd.phishguard.transfo/models/politique-cameroun.xmi"/>
+<mapEntry key="OUT" value="/cm.enspd.phishguard.transfo/models/moteur.xmi"/>
+<mapEntry key="PG" value="/cm.enspd.phishguard.model/model/phishguard.ecore"/>
+<mapEntry key="MT" value="/cm.enspd.phishguard.transfo/metamodels/moteur.ecore"/>
+</mapAttribute>
+<mapAttribute key="ModelHandler">
+<mapEntry key="PG" value="EMF"/>
+<mapEntry key="MT" value="EMF"/>
+</mapAttribute>
+<mapAttribute key="Libs"/>
+<listAttribute key="Superimpose"/>
+<booleanAttribute key="isRefiningTraceMode" value="false"/>
+<mapAttribute key="Options"/>
+</launchConfiguration>

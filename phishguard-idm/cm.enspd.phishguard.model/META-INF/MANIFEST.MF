@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: PhishGuard - Metamodele
+Bundle-SymbolicName: cm.enspd.phishguard.model;singleton:=true
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Require-Bundle: org.eclipse.core.runtime,
+ org.eclipse.emf.ecore;visibility:=reexport,
+ org.eclipse.ocl.pivot;visibility:=reexport
+Export-Package: cm.enspd.phishguard,
+ cm.enspd.phishguard.impl,
+ cm.enspd.phishguard.util
+Bundle-ActivationPolicy: lazy

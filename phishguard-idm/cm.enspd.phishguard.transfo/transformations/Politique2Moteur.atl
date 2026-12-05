@@ -1,0 +1,192 @@
+-- @path PG=/cm.enspd.phishguard.model/model/phishguard.ecore
+-- @path MT=/cm.enspd.phishguard.transfo/metamodels/moteur.ecore
+-- =====================================================================
+--  Politique2Moteur : PIM (politique de détection) -> PSM (moteur Java)
+--  Transformation exogène, verticale, out-place, unidirectionnelle.
+-- =====================================================================
+module Politique2Moteur;
+create OUT : MT from IN : PG;
+
+-- ============================ Helpers ============================
+
+-- Première lettre en majuscule (convention des noms de classes Java)
+helper context String def : premiereMajuscule() : String =
+	if self.size() <= 1 then self.toUpper()
+	else self.substring(1, 1).toUpper() + self.substring(2, self.size())
+	endif;
+
+-- Une règle désactivée dans le DSL ne produit aucune classe
+helper context PG!Regle def : estActive : Boolean =
+	not self.desactivee;
+
+-- Description sans guillemets (elle finit dans une chaîne Java)
+helper context PG!Regle def : descriptionNettoyee : String =
+	if self.description.oclIsUndefined() then ''
+	else self.description.regexReplaceAll('"', '\'')
+	endif;
+
+-- Règle qui contient une condition (navigation vers le conteneur)
+helper context PG!Condition def : regle : PG!Regle =
+	self.refImmediateComposite();
+
+helper context PG!Condition def : regleActive : Boolean =
+	self.regle.estActive;
+
+-- Noms des constantes Java produites pour les référentiels
+helper context PG!Marque def : constante : String =
+	'DOMAINES_' + self.name.toUpper();
+
+helper context PG!ListeMots def : constante : String =
+	'MOTS_' + self.name.toUpper();
+
+helper context PG!ExtensionSuspecte def : constante : String =
+	'EXTENSIONS_' + self.regle.name.toUpper() + '_'
+	+ self.regle.conditions->indexOf(self).toString();
+
+-- Conditions ExtensionSuspecte des règles actives (elles portent un référentiel)
+helper context PG!PolitiqueDetection def : extensionsUtilisees : Sequence(PG!ExtensionSuspecte) =
+	self.regles->select(r | r.estActive)
+		->collect(r | r.conditions)->flatten()
+		->select(c | c.oclIsTypeOf(PG!ExtensionSuspecte));
+
+-- ============================ Règles ============================
+
+-- La politique devient le moteur
+rule Politique2Moteur {
+	from p : PG!PolitiqueDetection
+	to m : MT!Moteur (
+		nomPolitique   <- p.name,
+		nomPaquetage   <- 'cm.enspd.phishguard.generated',
+		nomClasse      <- p.name.premiereMajuscule() + 'Moteur',
+		seuilSuspect   <- p.seuilSuspect,
+		seuilDangereux <- p.seuilDangereux,
+		-- résolution implicite : Marque et ListeMots -> Referentiel
+		referentiels   <- p.marques->asSequence()
+		                    ->union(p.listes->asSequence())
+		                    ->union(p.extensionsUtilisees
+		                        ->collect(e | thisModule.resolveTemp(e, 'r'))),
+		classes        <- p.regles->select(r | r.estActive)
+	)
+}
+
+-- Référentiels
+rule Marque2Referentiel {
+	from mq : PG!Marque
+	to r : MT!Referentiel (
+		nomConstante <- mq.constante,
+		type         <- #DOMAINES,
+		valeurs      <- mq.domainesOfficiels
+	)
+}
+
+rule ListeMots2Referentiel {
+	from l : PG!ListeMots
+	to r : MT!Referentiel (
+		nomConstante <- l.constante,
+		type         <- #MOTS,
+		valeurs      <- l.mots
+	)
+}
+
+-- Chaque règle active devient une classe Java
+rule Regle2ClasseRegle {
+	from r : PG!Regle (r.estActive)
+	to c : MT!ClasseRegle (
+		identifiant   <- r.name,
+		nomClasse     <- r.name.premiereMajuscule() + 'Regle',
+		description   <- r.descriptionNettoyee,
+		score         <- r.score,
+		niveau        <- r.severite.toString(),
+		action        <- r.action.toString(),
+		conjonction   <- r.operateur = #ET,
+		verifications <- r.conditions   -- résolues par les règles ci-dessous
+	)
+}
+
+-- Chaque condition devient un appel de vérification
+rule ImitationMarque2Verification {
+	from c : PG!ImitationMarque (c.regleActive)
+	to v : MT!Verification (
+		methode     <- 'imiteMarque',
+		arguments   <- Sequence{'Referentiels.' + c.marque.constante, c.distanceMax.toString()},
+		libelle     <- 'imite la marque ' + c.marque.name,
+		referentiel <- c.marque
+	)
+}
+
+rule AgeDomaine2Verification {
+	from c : PG!AgeDomaine (c.regleActive)
+	to v : MT!Verification (
+		methode   <- 'domaineRecent',
+		arguments <- Sequence{c.joursMax.toString()},
+		libelle   <- 'domaine cree il y a moins de ' + c.joursMax.toString() + ' jours'
+	)
+}
+
+-- Deux éléments cibles : la vérification et le référentiel de ses extensions
+rule ExtensionSuspecte2Verification {
+	from c : PG!ExtensionSuspecte (c.regleActive)
+	to v : MT!Verification (
+		methode     <- 'extensionParmi',
+		arguments   <- Sequence{'Referentiels.' + c.constante},
+		libelle     <- 'extension de domaine suspecte',
+		referentiel <- r
+	),
+	r : MT!Referentiel (
+		nomConstante <- c.constante,
+		type         <- #EXTENSIONS,
+		valeurs      <- c.extensions
+	)
+}
+
+rule MotsDansUrl2Verification {
+	from c : PG!MotsDansUrl (c.regleActive)
+	to v : MT!Verification (
+		methode     <- 'urlContientMot',
+		arguments   <- Sequence{'Referentiels.' + c.liste.constante},
+		libelle     <- 'mot sensible dans l\'URL (' + c.liste.name + ')',
+		referentiel <- c.liste
+	)
+}
+
+rule SansHttps2Verification {
+	from c : PG!SansHttps (c.regleActive)
+	to v : MT!Verification (
+		methode <- 'sansHttps',
+		libelle <- 'connexion non chiffree (pas de HTTPS)'
+	)
+}
+
+rule AdresseIP2Verification {
+	from c : PG!AdresseIP (c.regleActive)
+	to v : MT!Verification (
+		methode <- 'hoteEstAdresseIP',
+		libelle <- 'adresse IP a la place d\'un nom de domaine'
+	)
+}
+
+rule LongueurUrl2Verification {
+	from c : PG!LongueurUrl (c.regleActive)
+	to v : MT!Verification (
+		methode   <- 'urlPlusLongueQue',
+		arguments <- Sequence{c.max.toString()},
+		libelle   <- 'URL de plus de ' + c.max.toString() + ' caracteres'
+	)
+}
+
+rule Raccourcisseur2Verification {
+	from c : PG!Raccourcisseur (c.regleActive)
+	to v : MT!Verification (
+		methode <- 'lienRaccourci',
+		libelle <- 'lien raccourci qui masque la destination'
+	)
+}
+
+rule ListeNoire2Verification {
+	from c : PG!ListeNoire (c.regleActive)
+	to v : MT!Verification (
+		methode   <- 'presentDansListeNoire',
+		arguments <- Sequence{'SourceListe.' + c.source.toString()},
+		libelle   <- 'present dans la liste noire ' + c.source.toString()
+	)
+}

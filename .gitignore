@@ -1,0 +1,24 @@
+# Compilation
+bin/
+target/
+*.class
+
+# Eclipse
+.metadata/
+.settings/
+*.launch.bak
+xtend-gen/
+
+# Sorties de la chaîne IDM produites localement
+phishguard-idm/cm.enspd.phishguard.transfo/models/moteur.xmi
+
+# IDE / système
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.local
