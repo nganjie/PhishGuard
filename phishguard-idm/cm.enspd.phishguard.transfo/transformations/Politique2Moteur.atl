@@ -25,6 +25,28 @@ helper context PG!Regle def : descriptionNettoyee : String =
 	else self.description.regexReplaceAll('"', '\'')
 	endif;
 
+-- Noms des littéraux d'énumération, écrits explicitement : le résultat de
+-- toString() sur un littéral EMF dépend de la machine virtuelle ATL utilisée.
+helper context PG!Regle def : nomSeverite : String =
+	if self.severite = #CRITIQUE then 'CRITIQUE'
+	else if self.severite = #ELEVEE then 'ELEVEE'
+	else if self.severite = #MOYENNE then 'MOYENNE'
+	else 'FAIBLE'
+	endif endif endif;
+
+helper context PG!Regle def : nomAction : String =
+	if self.action = #BLOQUER then 'BLOQUER'
+	else if self.action = #ALERTER then 'ALERTER'
+	else 'JOURNALISER'
+	endif endif;
+
+helper context PG!ListeNoire def : nomSource : String =
+	if self.source = #OPENPHISH then 'OPENPHISH'
+	else if self.source = #URLHAUS then 'URLHAUS'
+	else if self.source = #INTERNE then 'INTERNE'
+	else 'PHISHTANK'
+	endif endif endif;
+
 -- Règle qui contient une condition (navigation vers le conteneur)
 helper context PG!Condition def : regle : PG!Regle =
 	self.refImmediateComposite();
@@ -52,7 +74,8 @@ helper context PG!PolitiqueDetection def : extensionsUtilisees : Sequence(PG!Ext
 -- ============================ Règles ============================
 
 -- La politique devient le moteur
-rule Politique2Moteur {
+-- (nom différent de celui du module pour éviter toute ambiguïté)
+rule PolitiqueDetection2Moteur {
 	from p : PG!PolitiqueDetection
 	to m : MT!Moteur (
 		nomPolitique   <- p.name,
@@ -96,8 +119,8 @@ rule Regle2ClasseRegle {
 		nomClasse     <- r.name.premiereMajuscule() + 'Regle',
 		description   <- r.descriptionNettoyee,
 		score         <- r.score,
-		niveau        <- r.severite.toString(),
-		action        <- r.action.toString(),
+		niveau        <- r.nomSeverite,
+		action        <- r.nomAction,
 		conjonction   <- r.operateur = #ET,
 		verifications <- r.conditions   -- résolues par les règles ci-dessous
 	)
@@ -186,7 +209,7 @@ rule ListeNoire2Verification {
 	from c : PG!ListeNoire (c.regleActive)
 	to v : MT!Verification (
 		methode   <- 'presentDansListeNoire',
-		arguments <- Sequence{'SourceListe.' + c.source.toString()},
-		libelle   <- 'present dans la liste noire ' + c.source.toString()
+		arguments <- Sequence{'SourceListe.' + c.nomSource},
+		libelle   <- 'present dans la liste noire ' + c.nomSource
 	)
 }

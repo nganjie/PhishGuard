@@ -23,7 +23,7 @@ phishguard-engine/src-gen/…  +  phishguard-engine/src/… (code manuel)  →  
 | `cm.enspd.phishguard.model` | Métamodèle PIM `phishguard.ecore` + 11 contraintes OCL + `.genmodel` | Ch. 3 |
 | `cm.enspd.phishguard.dsl` | Grammaire `PhishGuardDsl.xtext` (importe le métamodèle), workflow MWE2, convertisseur `Phg2Xmi` | Ch. 4 |
 | `exemples/politique-cameroun.phg` | Texte conforme au DSL (8 règles, 3 marques) | Ch. 4 |
-| `cm.enspd.phishguard.transfo` | PSM `moteur.ecore`, `Politique2Moteur.atl` (13 règles, 9 helpers), configuration de lancement | Ch. 5 |
+| `cm.enspd.phishguard.transfo` | PSM `moteur.ecore`, `Politique2Moteur.atl` (13 règles, 12 helpers), configuration de lancement | Ch. 5 |
 | `cm.enspd.phishguard.gen` | Module Acceleo `generate.mtl` (4 templates, 2 queries, 2 zones protégées) | Ch. 6 |
 | `phishguard-engine` | Plateforme : `src/` écrit à la main, `src-gen/` généré, API HTTP, page web | Ch. 6-7 |
 
@@ -36,18 +36,30 @@ pour l'exemple fourni : la plateforme compile et tourne même avant d'avoir rela
    Ouvrir `phishguard.genmodel` → clic droit sur la racine → *Generate Model Code*.
    Vérifier les contraintes : ouvrir `models/politique-cameroun.xmi` avec l'éditeur réflexif → *Validate*.
 2. **DSL** — `File > New > Xtext Project` : nom `cm.enspd.phishguard.dsl`, langage
-   `cm.enspd.phishguard.dsl.PhishGuardDsl`, extension `phg`. Remplacer le `.xtext` et le `.mwe2` créés par
-   ceux de ce dossier, copier `Phg2Xmi.java`, ajouter `cm.enspd.phishguard.model` dans
-   *Require-Bundle* du MANIFEST du projet DSL. Clic droit sur le `.mwe2` → *Run As > MWE2 Workflow*.
+   `cm.enspd.phishguard.dsl.PhishGuardDsl`, extension `phg`. Remplacer le `.xtext` créé par celui de ce dossier.
+   Dans le `.mwe2` **créé par l'assistant** (il correspond à la version d'Xtext installée), garder tout et
+   ajouter seulement dans `language = StandardLanguage { … }` la ligne
+   `referencedResource = "platform:/resource/cm.enspd.phishguard.model/model/phishguard.genmodel"`
+   (le `.mwe2` de ce dossier sert de référence). Copier `Phg2Xmi.java`, puis ajouter dans *Require-Bundle*
+   du MANIFEST du projet DSL : `cm.enspd.phishguard.model`, `org.eclipse.ocl.pivot`,
+   `org.eclipse.ocl.xtext.essentialocl`. Clic droit sur le `.mwe2` → *Run As > MWE2 Workflow*.
 3. **Tester le DSL** — *Run As > Eclipse Application*. Dans l'Eclipse lancé, créer un projet,
    y copier `politique-cameroun.phg` : coloration, complétion et erreurs OCL apparaissent.
    Produire le XMI : lancer `Phg2Xmi politique-cameroun.phg politique-cameroun.xmi`
    (ou utiliser directement le `.phg` comme entrée ATL dans l'Eclipse lancé).
+   `Phg2Xmi` enregistre lui-même les délégués OCL Pivot : sans cela, hors IDE, EMF répond
+   « Unable to find delegate » pour chaque contrainte. Un `.phg` qui viole une contrainte doit être refusé
+   (code de sortie 3) : c'est un bon test à montrer.
 4. **ATL** — importer `cm.enspd.phishguard.transfo`, ouvrir `Politique2Moteur.launch` (*Run*) :
    produit `models/moteur.xmi`, à comparer avec `moteur-attendu.xmi`.
 5. **Acceleo** — importer `cm.enspd.phishguard.gen` (ou créer un *Acceleo Project* du même nom et y
-   copier `generate.mtl`). *Run As > Acceleo Application* : modèle `models/moteur.xmi`,
-   dossier cible `/phishguard-engine/src-gen`.
+   copier `generate.mtl` et `MetamodeleMoteur.java`). Le builder Acceleo crée `Generate.java` à côté de
+   `generate.mtl` (module marqué `@main`). Le PSM `moteur.ecore` n'ayant pas de code EMF généré, il faut
+   l'enregistrer : dans `Generate.java`, méthode `registerPackages`, remplacer `@generated` par
+   `@generated NOT` et ajouter à la fin `MetamodeleMoteur.enregistrer(resourceSet);`.
+   *Run As > Acceleo Application* : modèle `/cm.enspd.phishguard.transfo/models/moteur.xmi`,
+   dossier cible `/phishguard-engine/src-gen`. Si le répertoire de travail du lancement n'est pas le projet
+   `cm.enspd.phishguard.gen`, ajouter l'argument VM `-Dphishguard.moteur.ecore=<chemin de moteur.ecore>`.
 6. **Plateforme** — importer `phishguard-engine` (projet Java, `src` + `src-gen`), ou en ligne de commande :
 
 ```sh
