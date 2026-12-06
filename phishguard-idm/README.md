@@ -32,6 +32,8 @@ pour l'exemple fourni : la plateforme compile et tourne même avant d'avoir rela
 
 ## Mise en route dans Eclipse (Eclipse Modeling Tools + Xtext, ATL, Acceleo 3)
 
+> Procédure détaillée avec points de contrôle : [`docs/GUIDE_ECLIPSE.md`](docs/GUIDE_ECLIPSE.md).
+
 1. **Métamodèle** — `File > Import > Existing Projects into Workspace` : `cm.enspd.phishguard.model`.
    Ouvrir `phishguard.genmodel` → clic droit sur la racine → *Generate Model Code*.
    Vérifier les contraintes : ouvrir `models/politique-cameroun.xmi` avec l'éditeur réflexif → *Validate*.
