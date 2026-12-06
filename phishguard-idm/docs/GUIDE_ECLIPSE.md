@@ -32,6 +32,12 @@ Il faut **Eclipse Modeling Tools** avec les composants suivants.
 
 Pour installer un composant manquant : *Help > Install Modeling Components* (ou *Install New Software…*).
 
+**OCL est indispensable** (le projet modèle dépend de `org.eclipse.ocl.pivot`) : s'il manque,
+`META-INF` du projet modèle est en erreur (« bundle cannot be resolved »). Installation :
+*Help > Install New Software…* → *Work with* : le site de la version d'Eclipse
+(`https://download.eclipse.org/releases/20xx-xx`) → filtre `OCL` → cocher
+**OCL Examples and Editors SDK** → *Finish* → redémarrer Eclipse → *Project > Clean… > Clean all projects*.
+
 Java : un JDK 17 ou 21 doit être déclaré dans *Window > Preferences > Java > Installed JREs*.
 
 **Point de contrôle 0** : les cinq lignes du tableau sont présentes.
@@ -88,8 +94,9 @@ Des erreurs sont normales à ce stade dans `cm.enspd.phishguard.model` (son `src
 
 ### 3.2 Générer le code EMF
 
-1. Ouvrir `model/phishguard.genmodel`.
-2. Clic droit sur la racine **Phishguard** → *Generate Model Code*.
+1. Clic droit sur `model/phishguard.genmodel` → *Open With* → **EMF Generator**
+   (pas l'éditeur XML/texte : il faut voir une **arborescence**, pas des balises).
+2. Clic droit sur la racine **Phishguard** (première ligne de l'arbre) → *Generate Model Code*.
 3. Le dossier `src-gen` se remplit : paquetages `cm.enspd.phishguard`, `.impl`, `.util`
    (dont `PhishguardValidator.java`, qui appelle les contraintes OCL).
 
