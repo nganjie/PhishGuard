@@ -1,0 +1,9 @@
+# Seuls le moteur, l'exemple DSL et le backend entrent dans l'image (voir phishguard-backend/Dockerfile).
+.git
+**/target
+**/bin
+**/xtend-gen
+.env
+*.local
+phishguard-idm/docs
+phishguard-idm/cm.enspd.phishguard.*

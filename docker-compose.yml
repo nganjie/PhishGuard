@@ -1,0 +1,48 @@
+# PhishGuard : PostgreSQL 16 + backend Spring Boot.
+#   1. cp .env.exemple .env   puis remplir les valeurs (le fichier .env n'est jamais commité)
+#   2. docker compose up -d --build
+#   3. http://localhost:8080/swagger-ui.html
+name: phishguard
+
+services:
+  base:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: phishguard
+      POSTGRES_USER: phishguard
+      POSTGRES_PASSWORD: ${PHISHGUARD_DB_MOT_DE_PASSE:?définir PHISHGUARD_DB_MOT_DE_PASSE dans .env}
+    volumes:
+      - donnees-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U phishguard -d phishguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # Pas de port publié : la base n'est joignable que par le backend.
+
+  backend:
+    build:
+      context: .
+      dockerfile: phishguard-backend/Dockerfile
+    image: phishguard-backend:local
+    restart: unless-stopped
+    depends_on:
+      base:
+        condition: service_healthy
+    environment:
+      PHISHGUARD_DB_URL: jdbc:postgresql://base:5432/phishguard
+      PHISHGUARD_DB_UTILISATEUR: phishguard
+      PHISHGUARD_DB_MOT_DE_PASSE: ${PHISHGUARD_DB_MOT_DE_PASSE}
+      PHISHGUARD_JWT_SECRET: ${PHISHGUARD_JWT_SECRET:?définir PHISHGUARD_JWT_SECRET (32 caractères minimum) dans .env}
+      PHISHGUARD_DEV_EMAIL: ${PHISHGUARD_DEV_EMAIL:-dev@phishguard.local}
+      PHISHGUARD_DEV_MOT_DE_PASSE: ${PHISHGUARD_DEV_MOT_DE_PASSE:-}
+      PHISHGUARD_ANALYSTE_EMAIL: ${PHISHGUARD_ANALYSTE_EMAIL:-analyste@phishguard.local}
+      PHISHGUARD_ANALYSTE_MOT_DE_PASSE: ${PHISHGUARD_ANALYSTE_MOT_DE_PASSE:-}
+      PHISHGUARD_ORIGINES: ${PHISHGUARD_ORIGINES:-http://localhost:8080}
+      PHISHGUARD_RDAP: ${PHISHGUARD_RDAP:-false}
+    ports:
+      - "8080:8080"
+
+volumes:
+  donnees-postgres:
