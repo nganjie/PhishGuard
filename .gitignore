@@ -8,6 +8,7 @@ target/
 .settings/
 *.launch.bak
 xtend-gen/
+.antlr-generator-*.jar
 
 # Sorties de la chaîne IDM produites localement
 phishguard-idm/cm.enspd.phishguard.transfo/models/moteur.xmi
