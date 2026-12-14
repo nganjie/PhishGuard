@@ -5,6 +5,7 @@ import java.util.Collections;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.Diagnostician;
@@ -12,6 +13,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 
 import com.google.inject.Injector;
+
+import cm.enspd.phishguard.PhishguardPackage;
 
 /**
  * Convertit un texte .phg en modèle XMI conforme à phishguard.ecore, après validation
@@ -32,6 +35,10 @@ public class Phg2Xmi {
             System.exit(1);
         }
         initialiserOcl();
+        // Hors IDE, le métamodèle importé (phishguard.ecore) n'est enregistré par aucun
+        // point d'extension : sans cette ligne, « Unresolved proxy http://enspd.cm/phishguard ».
+        // L'accès à eINSTANCE enregistre aussi le validateur EMF qui porte les contraintes OCL.
+        EPackage.Registry.INSTANCE.put(PhishguardPackage.eNS_URI, PhishguardPackage.eINSTANCE);
 
         Injector injector = new PhishGuardDslStandaloneSetup().createInjectorAndDoEMFRegistration();
         ResourceSet rs = injector.getInstance(ResourceSet.class);
