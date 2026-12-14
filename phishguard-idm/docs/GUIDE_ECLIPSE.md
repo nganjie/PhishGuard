@@ -299,10 +299,15 @@ Ouvrir `generate.mtl` : aucune erreur ne doit apparaître.
 
 *Run*, puis *F5* sur `phishguard-engine`.
 
+Le même lancement exécute **deux gabarits** sur le même modèle :
+- `generate.mtl` → le code Java (`src-gen/cm/enspd/phishguard/generated/`) ;
+- `politiqueJson.mtl` (importé par `generate.mtl`) → la politique JSON
+  `src-gen/politiques/ProtectionCameroun.json`, que le serveur peut recharger à chaud.
+
 ### 8.3 Vérifier
 
-1. Dans l'explorateur Windows, les 10 fichiers de `src-gen\cm\enspd\phishguard\generated\` ont la date et
-   l'heure du lancement (preuve qu'ils ont bien été réécrits).
+1. Dans l'explorateur Windows, les 10 fichiers de `src-gen\cm\enspd\phishguard\generated\` et le fichier
+   `src-gen\politiques\ProtectionCameroun.json` ont la date et l'heure du lancement.
 2. Le code régénéré est identique à celui du dépôt :
 
    ```bash
@@ -311,8 +316,25 @@ Ouvrir `generate.mtl` : aucune erreur ne doit apparaître.
 
    Attendu : aucune modification. Si des fichiers apparaissent, vérifier qu'il ne s'agit que de fins de
    ligne (`git diff -w --stat phishguard-idm/phishguard-engine/src-gen` n'affiche alors rien).
+   Pour le JSON, seule la mise en page peut différer (espaces, retours à la ligne) : c'est sans effet,
+   le test de parité (8.4) lit le contenu, pas la mise en forme.
 
-**Point de contrôle 8** : `src-gen` est régénéré, identique au dépôt, et `phishguard-engine` compile.
+### 8.4 Test de parité Java / JSON
+
+Les deux sorties d'Acceleo doivent produire **exactement** les mêmes verdicts.
+`phishguard-engine` → `src/cm/enspd/phishguard/app/TestParite.java` → *Run As > Java Application*
+(JRE **jdk-21**, *Encoding* UTF-8). Il compare le moteur Java généré et le moteur construit depuis le JSON
+par `ChargeurPolitique`, sur le jeu `jeux/urls-reference.txt` (domaines fictifs). Fin attendue :
+
+```
+19 URL comparées, 8 règles sur 8 déclenchées au moins une fois.
+PARITÉ OK : verdicts Java == verdicts JSON.
+```
+
+Une ligne `KO` signale une URL dont les verdicts diffèrent (le détail suit) ; le code de sortie vaut alors 1.
+
+**Point de contrôle 8** : `src-gen` (Java + JSON) est régénéré, `phishguard-engine` compile et `TestParite`
+affiche `PARITÉ OK`.
 
 ---
 
@@ -325,6 +347,8 @@ Ouvrir `generate.mtl` : aucune erreur ne doit apparaître.
 2. `ServeurAnalyse.java` → *Run As > Java Application*. Console :
    `PhishGuard - politique ProtectionCameroun (8 règles) sur http://localhost:8080`.
    Ouvrir `http://localhost:8080`, tester une URL fictive et un message collé contenant un lien.
+   Pour faire tourner la plateforme sur la **politique JSON** au lieu du code Java : onglet *Arguments* →
+   *VM arguments* : `-Dphishguard.politique=src-gen/politiques/ProtectionCameroun.json`.
 3. **Arrêter le serveur avant de le relancer** : carré rouge de la *Console*. Sinon le second lancement
    échoue avec `java.net.BindException: Address already in use: bind` (voir l'annexe B).
 
@@ -356,7 +380,8 @@ C'est la preuve que **le même modèle traverse toute la chaîne**.
 3. Constater :
    - une nouvelle classe `PaiementUrgentRegle.java` dans `src-gen` ;
    - `ProtectionCamerounMoteur` contient `enregistrer(new PaiementUrgentRegle());` (9 règles) ;
-   - `Referentiels` contient `EXTENSIONS_PAIEMENTURGENT_2`.
+   - `Referentiels` contient `EXTENSIONS_PAIEMENTURGENT_2` ;
+   - `politiques/ProtectionCameroun.json` contient la règle `PaiementUrgent` (même modèle, second gabarit).
 4. Relancer `ServeurAnalyse` (la console annonce **9 règles**) et tester `http://paiement-rapide.xyz/login` :
    `PaiementUrgent` figure parmi les règles déclenchées. Arrêter le serveur.
 
@@ -503,5 +528,5 @@ déjà créées (JDK 21), `git status` propre.
 | Ecore + OCL | code EMF généré, 11 contraintes actives (éditeur, `Phg2Xmi`) |
 | Xtext | éditeur avec coloration, complétion, erreurs OCL |
 | ATL | `moteur.xmi` identique à `moteur-attendu.xmi` |
-| Acceleo | `src-gen` régénéré, identique, compilable |
+| Acceleo | `src-gen` régénéré, identique, compilable ; politique JSON équivalente (`TestParite`) |
 | Cohérence de la chaîne | règle ajoutée dans le `.phg` → classe Java active |

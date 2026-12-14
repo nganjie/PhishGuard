@@ -11,9 +11,10 @@ cm.enspd.phishguard.transfo/models/politique-cameroun.xmi   (PIM)
         │  ATL Politique2Moteur
         ▼
 cm.enspd.phishguard.transfo/models/moteur.xmi               (PSM)
-        │  Acceleo generate.mtl
+        │  Acceleo generate.mtl (Java) + politiqueJson.mtl (JSON)
         ▼
 phishguard-engine/src-gen/…  +  phishguard-engine/src/… (code manuel)  →  API temps réel
+        └─ src-gen/politiques/*.json  ──ChargeurPolitique──►  même moteur, rechargeable à chaud
 ```
 
 ## Contenu
@@ -24,7 +25,7 @@ phishguard-engine/src-gen/…  +  phishguard-engine/src/… (code manuel)  →  
 | `cm.enspd.phishguard.dsl` | Grammaire `PhishGuardDsl.xtext` (importe le métamodèle), workflow MWE2, convertisseur `Phg2Xmi` | Ch. 4 |
 | `exemples/politique-cameroun.phg` | Texte conforme au DSL (8 règles, 3 marques) | Ch. 4 |
 | `cm.enspd.phishguard.transfo` | PSM `moteur.ecore`, `Politique2Moteur.atl` (13 règles, 12 helpers), configuration de lancement | Ch. 5 |
-| `cm.enspd.phishguard.gen` | Module Acceleo `generate.mtl` (4 templates, 2 queries, 2 zones protégées) | Ch. 6 |
+| `cm.enspd.phishguard.gen` | Modules Acceleo `generate.mtl` (Java : 4 templates, 2 queries, 2 zones protégées) et `politiqueJson.mtl` (politique JSON) | Ch. 6 |
 | `phishguard-engine` | Plateforme : `src/` écrit à la main, `src-gen/` généré, API HTTP, page web | Ch. 6-7 |
 
 `models/moteur-attendu.xmi` et `phishguard-engine/src-gen/` contiennent la sortie attendue de la chaîne
@@ -62,6 +63,8 @@ cd phishguard-engine
 ./build.sh
 java -cp bin cm.enspd.phishguard.app.Demo                  # démo console
 java -cp bin cm.enspd.phishguard.app.ServeurAnalyse 8080   # API + page http://localhost:8080
+java -cp bin cm.enspd.phishguard.app.TestParite             # verdicts Java == verdicts JSON
+java -Dphishguard.politique=src-gen/politiques/ProtectionCameroun.json -cp bin cm.enspd.phishguard.app.Demo
 ```
 
 API : `GET /api/analyse?url=…`, `POST /api/message` (texte d'un SMS/WhatsApp), `GET /api/flux` (alertes en direct, SSE).

@@ -1,0 +1,38 @@
+# Jeu d'URL de référence pour le test de parité Java / JSON.
+# Domaines fictifs ou neutres uniquement ; une URL par ligne, « # » pour un commentaire.
+# Chaque règle de la politique ProtectionCameroun doit se déclencher au moins une fois.
+
+# Sites légitimes
+https://www.mtn.cm/momo
+https://orange.cm/fr/orange-money
+https://www.google.com/search?q=enspd
+https://afrilandfirstbank.com/particuliers
+
+# Imitation de marques (ImitationMobileMoney, ImitationBanque, DomaineTropRecent)
+https://mtn-momo-bonus.xyz/login
+https://0range-money.top/verify-pin
+https://afrilandfirstbnk.com/compte/update
+https://mtn-cm.com/recharge
+https://orange-recettes-cuisine.com/jus
+
+# Liste noire interne (ListeNoireConnue)
+http://phishing-test-enspd.com/pay
+
+# Extension abusée + mot sensible (ExtensionAbusee)
+https://cadeau-gratuit.click/gagnant
+https://promo-noel.buzz/actualites
+
+# Adresse IP (HoteAdresseIP)
+http://192.168.10.5/secure/login.php
+https://10.0.0.8/accueil
+
+# Page sensible sans HTTPS (FormulaireNonChiffre)
+http://banque-exemple.cm/password/reset
+http://journal-exemple.cm/sport
+
+# Lien masqué (LienMasque)
+https://bit.ly/3xYzAbC
+https://exemple-fictif.cm/chemin/tres/long/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+# Cumul de plusieurs règles
+http://paiement-rapide.xyz/login

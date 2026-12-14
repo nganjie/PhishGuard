@@ -2,9 +2,11 @@
 [comment]
   Générateur Acceleo : PSM moteur (moteur.ecore) -> code Java du moteur de détection.
   Cible : dossier src-gen/ du projet phishguard-engine.
+  Produit aussi src-gen/politiques/<politique>.json (gabarit politiqueJson.mtl).
   Le code écrit à la main est dans src/ (runtime) ou dans les zones protégées.
 [/comment]
 [module generate('http://enspd.cm/phishguard/moteur')]
+[import cm::enspd::phishguard::gen::main::politiqueJson /]
 
 [comment ===================== Queries ===================== /]
 
@@ -23,6 +25,7 @@
 [for (c : ClasseRegle | m.classes)]
 [genRegle(c, m)/]
 [/for]
+[genPolitiqueJson(m)/]
 [/template]
 
 [comment ===================== Référentiels ===================== /]

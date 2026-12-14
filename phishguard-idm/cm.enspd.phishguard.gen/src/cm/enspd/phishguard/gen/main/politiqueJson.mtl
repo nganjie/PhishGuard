@@ -1,0 +1,38 @@
+[comment encoding = UTF-8 /]
+[comment]
+  Second gabarit Acceleo : PSM moteur (moteur.ecore) -> politique au format JSON.
+  Le même modèle moteur.xmi produit le code Java (generate.mtl) ET ce fichier JSON.
+  Le JSON est relu par cm.enspd.phishguard.runtime.ChargeurPolitique, qui construit les mêmes
+  règles que le code généré : la politique peut ainsi être remplacée à chaud, sans recompiler.
+  Cible : src-gen/politiques/<nomPolitique>.json dans le projet phishguard-engine.
+  Les crochets JSON sont écrits ['['/] et [']'/] car [ ouvre une balise Acceleo.
+[/comment]
+[module politiqueJson('http://enspd.cm/phishguard/moteur')]
+
+[template public genPolitiqueJson(m : Moteur)]
+[file ('politiques/'.concat(m.nomPolitique).concat('.json'), false, 'UTF-8')]
+{
+  "format": "phishguard-politique/1",
+  "politique": "[m.nomPolitique/]",
+  "seuilSuspect": [m.seuilSuspect/],
+  "seuilDangereux": [m.seuilDangereux/],
+  "referentiels": {
+[for (r : Referentiel | m.referentiels) separator(',\n')]    "[r.nomConstante/]": { "type": "[r.type/]", "valeurs": ['['/][for (v : String | r.valeurs) separator(', ')]"[v/]"[/for][']'/] }[/for]
+  },
+  "regles": ['['/]
+[for (c : ClasseRegle | m.classes) separator(',\n')]    {
+      "identifiant": "[c.identifiant/]",
+      "classe": "[c.nomClasse/]",
+      "description": "[c.description/]",
+      "score": [c.score/],
+      "niveau": "[c.niveau/]",
+      "action": "[c.action/]",
+      "conjonction": [c.conjonction/],
+      "verifications": ['['/]
+[for (v : Verification | c.verifications) separator(',\n')]        { "methode": "[v.methode/]", "libelle": "[v.libelle/]", "arguments": ['['/][for (a : String | v.arguments) separator(', ')]"[a/]"[/for][']'/] }[/for]
+      [']'/]
+    }[/for]
+  [']'/]
+}
+[/file]
+[/template]

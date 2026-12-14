@@ -26,7 +26,8 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
 - Fait : métamodèles, OCL, grammaire Xtext, exemple `exemples/politique-cameroun.phg`, ATL, template Acceleo Java,
   moteur Java (`phishguard-engine/src` = code manuel, `src-gen` = code généré attendu), API HTTP JDK (`ServeurAnalyse`),
   page web `web/index.html`. `./build.sh` compile, `Demo` et `ServeurAnalyse` fonctionnent.
-- La chaîne n'a été exécutée dans Eclipse que partiellement par l'étudiant (installation d'Eclipse Modeling Tools en cours).
+- La chaîne complète a été exécutée dans Eclipse par l'étudiant (projets Xtext, code EMF et `Generate.java` dans Git) ;
+  procédure et dépannage : `docs/GUIDE_ECLIPSE.md`. Le gabarit JSON reste à exécuter une première fois dans Eclipse.
 
 ## Décisions prises (ne pas remettre en cause sans demander)
 - Périmètre : **URL uniquement**. Un message collé (SMS, WhatsApp) est accepté : on en extrait les liens.
@@ -50,8 +51,9 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
 - **Facultatif** : extension navigateur (Manifest V3), signalement par l'utilisateur.
 
 ## Prochaines tâches (ordre conseillé)
-1. Ajouter le gabarit Acceleo `genPolitiqueJson` + un `ChargeurPolitique` Java qui construit les mêmes `RegleDetection`
-   que le code généré ; test de non-régression : verdicts Java == verdicts JSON sur un jeu d'URL.
+1. FAIT : gabarit Acceleo `politiqueJson.mtl` (`genPolitiqueJson`, appelé par `generate.mtl`) → `src-gen/politiques/*.json` ;
+   `runtime/ChargeurPolitique` (+ `LecteurJson`, `PolitiqueInvalideException`) ; test `app/TestParite` sur
+   `jeux/urls-reference.txt` ; `-Dphishguard.politique=<json>` fait tourner la plateforme sur le JSON.
 2. Créer le backend Spring Boot (Maven) qui embarque le moteur actuel comme bibliothèque :
    endpoints `/api/v1/...` décrits en section 3.7 du cahier des charges ; JPA + PostgreSQL (modèle en Annexe D).
 3. Rechargement à chaud : `AtomicReference<MoteurDetection>`, versions stockées (table VERSION_POLITIQUE), activation/retour arrière.
