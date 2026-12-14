@@ -1,0 +1,57 @@
+# phishguard-backend
+
+API REST Spring Boot 3 (Java 21) de PhishGuard. Elle embarque le moteur `phishguard-engine` comme bibliothèque
+et sert la politique de détection générée par la chaîne IDM.
+
+## Principe
+
+1. Dans Eclipse, la chaîne IDM produit `src-gen/politiques/<Politique>.json` (gabarit Acceleo `politiqueJson.mtl`).
+2. Le développeur **dépose** ce JSON avec le texte DSL : `POST /api/v1/politiques/versions`.
+   Le JSON est validé par `ChargeurPolitique` (format, seuils, référentiels, vérifications connues) ; une politique
+   invalide est refusée (400) et le moteur en service n'est pas touché.
+3. Il **active** la version : `POST /api/v1/politiques/versions/{id}/activer`. Le moteur est remplacé
+   atomiquement (`MoteurActif`, `AtomicReference`), **sans redémarrage** : une analyse en cours finit avec l'ancienne
+   version, les suivantes utilisent la nouvelle. Activer une version antérieure = **retour arrière**.
+4. Au premier démarrage, la politique embarquée (`ProtectionCameroun.json` + `politique-cameroun.phg`) devient la version 1.
+
+## API (cahier des charges, section 3.7)
+
+| Méthode | Chemin | Accès |
+|---|---|---|
+| POST | `/api/v1/auth/login` | public — JWT ; 5 échecs = compte bloqué 15 min |
+| GET | `/api/v1/analyse?url=` | public — 60 requêtes/min par IP (429 au-delà) |
+| POST | `/api/v1/analyse/message` | public — `{"texte": …}` ou texte brut ; le message n'est pas stocké |
+| GET | `/api/v1/alertes/flux` | ANALYSTE, DEVELOPPEUR — SSE ; jeton en en-tête ou `?access_token=` |
+| GET | `/api/v1/analyses?verdict=&du=&au=&page=&size=` | ANALYSTE, DEVELOPPEUR — historique paginé |
+| GET | `/api/v1/politiques/active` | ANALYSTE, DEVELOPPEUR |
+| GET | `/api/v1/politiques/versions` | ANALYSTE, DEVELOPPEUR |
+| POST | `/api/v1/politiques/versions` | DEVELOPPEUR — multipart `politique` (JSON) + `dsl` |
+| POST | `/api/v1/politiques/versions/{id}/activer` | DEVELOPPEUR — 404 inconnue, 409 déjà active |
+| GET / POST | `/api/v1/listes-noires` | lecture ANALYSTE, DEVELOPPEUR ; ajout DEVELOPPEUR (409 si doublon) |
+
+Erreurs : `{"code", "message", "details"}`. Documentation interactive : `/swagger-ui.html`.
+Les propositions de règles (`/api/v1/propositions`) arrivent dans le lot suivant ; la table existe déjà.
+
+## Configuration (variables d'environnement)
+
+| Variable | Rôle |
+|---|---|
+| `PHISHGUARD_DB_URL`, `PHISHGUARD_DB_UTILISATEUR`, `PHISHGUARD_DB_MOT_DE_PASSE` | PostgreSQL 16 (schéma créé par Flyway) |
+| `PHISHGUARD_JWT_SECRET` | clé HS256, 32 caractères minimum (vide : clé aléatoire, jetons perdus au redémarrage) |
+| `PHISHGUARD_DEV_EMAIL` / `_MOT_DE_PASSE`, `PHISHGUARD_ANALYSTE_EMAIL` / `_MOT_DE_PASSE` | comptes créés au premier démarrage |
+| `PHISHGUARD_LISTES` | dossier des listes noires (`phishtank.txt`, `interne.txt`…) et `ages-domaines.txt` |
+| `PHISHGUARD_ORIGINES`, `PHISHGUARD_RDAP`, `PHISHGUARD_RETENTION_JOURS` | CORS, RDAP, conservation des analyses (180 jours) |
+
+## Lancer sans Docker
+
+Avec un PostgreSQL local et une base `phishguard` :
+
+```bash
+mvn -B -DskipTests install
+```
+
+```bash
+java -jar phishguard-backend/target/phishguard-backend.jar
+```
+
+(variables ci-dessus définies au préalable). Avec Docker : voir le [README racine](../README.md).

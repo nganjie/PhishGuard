@@ -3,7 +3,35 @@
 Plateforme de détection des URL de phishing en temps réel, pilotée par les modèles
 (mini-projet Ingénierie des Modèles — ENSPD, GLO 5).
 
-Le projet est dans [`phishguard-idm/`](phishguard-idm/README.md).
+| Dossier | Contenu |
+|---|---|
+| [`phishguard-idm/`](phishguard-idm/README.md) | Chaîne IDM (Ecore + OCL, Xtext, ATL, Acceleo) exécutée dans Eclipse, et moteur de détection `phishguard-engine` |
+| [`phishguard-backend/`](phishguard-backend/README.md) | API Spring Boot : analyse, alertes en direct, versions de politique rechargées à chaud, PostgreSQL |
+
+## Construire et tester
+
+Java 21 et Maven 3.9 :
+
+```bash
+mvn -B verify
+```
+
+Les tests d'intégration du backend tournent sur un vrai PostgreSQL 16 : celui de `PHISHGUARD_TEST_DB_URL`
+s'il est défini, sinon un conteneur Testcontainers si Docker est disponible, sinon ils sont ignorés.
+
+## Lancer avec Docker
+
+```bash
+cp .env.exemple .env
+```
+
+Remplir `.env` (mot de passe de la base, clé JWT, mots de passe des comptes), puis :
+
+```bash
+docker compose up -d --build
+```
+
+API et documentation : http://localhost:8080/swagger-ui.html
 
 ## Branches
 

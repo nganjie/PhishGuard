@@ -27,7 +27,11 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
   moteur Java (`phishguard-engine/src` = code manuel, `src-gen` = code généré attendu), API HTTP JDK (`ServeurAnalyse`),
   page web `web/index.html`. `./build.sh` compile, `Demo` et `ServeurAnalyse` fonctionnent.
 - La chaîne complète a été exécutée dans Eclipse par l'étudiant (projets Xtext, code EMF et `Generate.java` dans Git) ;
-  procédure et dépannage : `docs/GUIDE_ECLIPSE.md`. Le gabarit JSON reste à exécuter une première fois dans Eclipse.
+  procédure et dépannage : `docs/GUIDE_ECLIPSE.md`. Le gabarit JSON a été exécuté dans Eclipse (parité Java/JSON OK).
+- Build Maven à la racine (`pom.xml` agrégateur) : `phishguard-idm/phishguard-engine` (+ tests JUnit) et `phishguard-backend`.
+- Backend Spring Boot (`../phishguard-backend`, lot 1) : analyse URL/message, SSE, historique, JWT + blocage, RBAC,
+  limite 60/min, versions de politique JSON + activation à chaud + retour arrière, listes noires, audit, purge 180 j,
+  Flyway (table `"analyse"` entre guillemets : mot réservé PostgreSQL). Docker : `docker-compose.yml` + `.env.exemple`.
 
 ## Décisions prises (ne pas remettre en cause sans demander)
 - Périmètre : **URL uniquement**. Un message collé (SMS, WhatsApp) est accepté : on en extrait les liens.
@@ -54,11 +58,10 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
 1. FAIT : gabarit Acceleo `politiqueJson.mtl` (`genPolitiqueJson`, appelé par `generate.mtl`) → `src-gen/politiques/*.json` ;
    `runtime/ChargeurPolitique` (+ `LecteurJson`, `PolitiqueInvalideException`) ; test `app/TestParite` sur
    `jeux/urls-reference.txt` ; `-Dphishguard.politique=<json>` fait tourner la plateforme sur le JSON.
-2. Créer le backend Spring Boot (Maven) qui embarque le moteur actuel comme bibliothèque :
-   endpoints `/api/v1/...` décrits en section 3.7 du cahier des charges ; JPA + PostgreSQL (modèle en Annexe D).
-3. Rechargement à chaud : `AtomicReference<MoteurDetection>`, versions stockées (table VERSION_POLITIQUE), activation/retour arrière.
-4. Propositions de règles + circuit de validation + éditeur Monaco (coloration du DSL).
-5. Docker Compose (backend + PostgreSQL), tests (JUnit 5, Testcontainers), jeu d'URL de référence.
+2. FAIT (lot 1) : backend Spring Boot, endpoints de la section 3.7 sauf propositions ; JPA + PostgreSQL.
+3. FAIT : rechargement à chaud (`MoteurActif`), versions en base, activation / retour arrière.
+4. À FAIRE : propositions de règles + circuit de validation + éditeur Monaco (coloration du DSL).
+5. Docker Compose backend + PostgreSQL : FAIT (non testé faute de Docker dans l'environnement de Claude) ; reste Nginx et la page web.
 
 ## Conventions
 - Vocabulaire métier **en français** (cohérent avec le DSL et les métamodèles) ; conventions Java standard.
