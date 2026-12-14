@@ -29,7 +29,13 @@ public class GestionnaireErreurs {
 
     @ExceptionHandler(ExceptionApi.class)
     ResponseEntity<ErreurApi> metier(ExceptionApi e) {
-        return ResponseEntity.status(e.statut()).body(ErreurApi.de(e.code(), e.getMessage()));
+        return ResponseEntity.status(e.statut()).body(new ErreurApi(e.code(), e.getMessage(), e.details()));
+    }
+
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    ResponseEntity<ErreurApi> concurrence(Exception e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErreurApi.de("CONFLIT", "Modifiée entre-temps par quelqu'un d'autre : rechargez puis recommencez"));
     }
 
     @ExceptionHandler(PolitiqueInvalideException.class)

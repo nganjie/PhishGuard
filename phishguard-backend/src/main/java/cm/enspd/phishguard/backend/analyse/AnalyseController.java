@@ -1,5 +1,6 @@
 package cm.enspd.phishguard.backend.analyse;
 
+import cm.enspd.phishguard.backend.commun.PageDto;
 import cm.enspd.phishguard.runtime.Verdict;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -64,7 +65,7 @@ public class AnalyseController {
     @GetMapping("/analyses")
     @SecurityRequirement(name = "jwt")
     @Operation(summary = "Historique paginé, filtrable par verdict et par période (dates incluses, AAAA-MM-JJ)")
-    public ServiceHistorique.PageDto<ServiceHistorique.AnalyseDto> historique(
+    public PageDto<ServiceHistorique.AnalyseDto> historique(
             @RequestParam(required = false) Verdict verdict,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate du,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate au,

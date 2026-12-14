@@ -61,6 +61,9 @@ public class SecuriteConfig {
                         "/actuator/health/**", "/error").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/politiques/versions",
                         "/api/v1/politiques/versions/*/activer", "/api/v1/listes-noires").hasRole("DEVELOPPEUR")
+                .requestMatchers(HttpMethod.POST, "/api/v1/propositions").hasRole("ANALYSTE")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/propositions/*").hasRole("ANALYSTE")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/propositions/*/statut").hasRole("DEVELOPPEUR")
                 .requestMatchers("/api/v1/**").hasAnyRole("ANALYSTE", "DEVELOPPEUR")
                 .anyRequest().denyAll())
             .oauth2ResourceServer(o -> o

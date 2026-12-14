@@ -1,6 +1,7 @@
 package cm.enspd.phishguard.backend.analyse;
 
 import cm.enspd.phishguard.backend.commun.ExceptionApi;
+import cm.enspd.phishguard.backend.commun.PageDto;
 import cm.enspd.phishguard.runtime.Verdict;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,8 +46,6 @@ public class ServiceHistorique {
 
     public record RegleDto(String regle, int score, List<String> raisons) { }
 
-    public record PageDto<T>(List<T> contenu, int page, int taille, long totalElements, int totalPages) { }
-
     @Transactional(readOnly = true)
     public PageDto<AnalyseDto> rechercher(Verdict verdict, LocalDate du, LocalDate au, int page, int taille) {
         if (page < 0) throw ExceptionApi.invalide("page doit être >= 0");
@@ -72,7 +71,7 @@ public class ServiceHistorique {
                 a.getDecision(), a.getCanal(), a.getDureeMs(), a.getVersionId(),
                 a.getDeclenchements().stream()
                         .map(d -> new RegleDto(d.getRegle(), d.getScore(), d.getRaisons())).toList())).toList();
-        return new PageDto<>(contenu, page, taille, resultat.getTotalElements(), resultat.getTotalPages());
+        return PageDto.de(resultat, contenu);
     }
 
     /** Minimisation des données : les analyses sont supprimées après la durée de conservation (6 mois). */

@@ -28,7 +28,11 @@ import org.testcontainers.containers.PostgreSQLContainer;
         "phishguard.comptes-initiaux[2].nom=Victime Test",
         "phishguard.comptes-initiaux[2].email=blocage@test.local",
         "phishguard.comptes-initiaux[2].mot-de-passe=MotDePasseBlo2026",
-        "phishguard.comptes-initiaux[2].role=ANALYSTE"
+        "phishguard.comptes-initiaux[2].role=ANALYSTE",
+        "phishguard.comptes-initiaux[3].nom=Second Analyste",
+        "phishguard.comptes-initiaux[3].email=analyste2@test.local",
+        "phishguard.comptes-initiaux[3].mot-de-passe=MotDePasseAna2027",
+        "phishguard.comptes-initiaux[3].role=ANALYSTE"
 })
 public abstract class BaseIntegration {
 

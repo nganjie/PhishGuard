@@ -25,7 +25,7 @@ import java.nio.charset.StandardCharsets;
 public class DemarrageMoteur {
 
     static final String POLITIQUE_EMBARQUEE = "politiques/ProtectionCameroun.json";
-    static final String DSL_EMBARQUE = "exemples/politique-cameroun.phg";
+    public static final String DSL_EMBARQUE = "exemples/politique-cameroun.phg";
     static final String MOTEUR_GENERE = "cm.enspd.phishguard.generated.ProtectionCamerounMoteur";
 
     private static final Logger LOG = LoggerFactory.getLogger(DemarrageMoteur.class);

@@ -59,9 +59,11 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
 1. FAIT : gabarit Acceleo `politiqueJson.mtl` (`genPolitiqueJson`, appelé par `generate.mtl`) → `src-gen/politiques/*.json` ;
    `runtime/ChargeurPolitique` (+ `LecteurJson`, `PolitiqueInvalideException`) ; test `app/TestParite` sur
    `jeux/urls-reference.txt` ; `-Dphishguard.politique=<json>` fait tourner la plateforme sur le JSON.
-2. FAIT (lot 1) : backend Spring Boot, endpoints de la section 3.7 sauf propositions ; JPA + PostgreSQL.
+2. FAIT (lot 1) : backend Spring Boot, endpoints de la section 3.7 ; JPA + PostgreSQL.
 3. FAIT : rechargement à chaud (`MoteurActif`), versions en base, activation / retour arrière.
-4. À FAIRE : propositions de règles + circuit de validation + éditeur Monaco (coloration du DSL).
+4. FAIT : propositions de règles + circuit de validation (F-06/07/08/12) et vérification de syntaxe (F-15) :
+   `phishguard-engine/src/cm/enspd/phishguard/verification/VerificateurDsl` (analyseur du DSL + contraintes OCL, sans Xtext),
+   package backend `proposition`, migration V2 (verrouillage optimiste). À FAIRE : page web avec éditeur Monaco.
 5. Docker Compose (backend seul, PostgreSQL de la machine) : FAIT (non testé faute de Docker dans l'environnement de Claude) ; reste Nginx et la page web.
 
 ## Conventions

@@ -28,9 +28,20 @@ et sert la politique de détection générée par la chaîne IDM.
 | POST | `/api/v1/politiques/versions` | DEVELOPPEUR — multipart `politique` (JSON) + `dsl` |
 | POST | `/api/v1/politiques/versions/{id}/activer` | DEVELOPPEUR — 404 inconnue, 409 déjà active |
 | GET / POST | `/api/v1/listes-noires` | lecture ANALYSTE, DEVELOPPEUR ; ajout DEVELOPPEUR (409 si doublon) |
+| POST | `/api/v1/propositions` | ANALYSTE — `{titre, texteDsl, soumettre}` ; soumission refusée (400 `DSL_INVALIDE`, erreurs dans `details`) si le texte est faux |
+| PUT | `/api/v1/propositions/{id}` | ANALYSTE auteur — modifier son brouillon (409 s'il est déjà soumis) |
+| GET | `/api/v1/propositions?statut=&page=&taille=` | l'analyste voit les siennes, le développeur toutes |
+| GET | `/api/v1/propositions/{id}` | statut, relecteur, motif du refus (404 si ce n'est pas la sienne) |
+| POST | `/api/v1/propositions/syntaxe` | ANALYSTE, DEVELOPPEUR — vérifie un texte (JSON `{texteDsl}` ou texte brut) : syntaxe + contraintes OCL, ligne et colonne |
+| POST | `/api/v1/propositions/{id}/syntaxe` | vérifie le texte enregistré d'une proposition |
+| PATCH | `/api/v1/propositions/{id}/statut` | DEVELOPPEUR — `{statut, motif, versionId}` : EN_REVUE, VALIDEE (pas par l'auteur), REFUSEE (motif obligatoire), DEPLOYEE (la version doit contenir les règles), RETIREE ; 409 si la transition est interdite |
 
 Erreurs : `{"code", "message", "details"}`. Documentation interactive : `/swagger-ui.html`.
 Les propositions de règles (`/api/v1/propositions`) arrivent dans le lot suivant ; la table existe déjà.
+
+Une proposition contient une ou plusieurs règles (avec, au besoin, leurs propres `marque` et `mots`), sans
+l'en-tête `politique`. Elle est vérifiée dans le contexte de la politique active : ses marques et listes de mots
+sont utilisables, et une règle de même nom est signalée par un avertissement (elle la remplacera).
 
 ## Configuration (variables d'environnement)
 
