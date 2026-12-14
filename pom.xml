@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Agrégateur : construit le moteur de détection (bibliothèque) puis le serveur applicatif.
+        mvn verify                                -> tout compiler et tester
+        mvn -pl phishguard-backend -am package    -> le serveur et le moteur dont il dépend
+        La chaîne IDM (Xtext, ATL, Acceleo) reste dans Eclipse : elle n'est pas construite par Maven.
+    -->
+    <groupId>cm.enspd.phishguard</groupId>
+    <artifactId>phishguard</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>PhishGuard</name>
+
+    <modules>
+        <module>phishguard-idm/phishguard-engine</module>
+        <module>phishguard-backend</module>
+    </modules>
+</project>
