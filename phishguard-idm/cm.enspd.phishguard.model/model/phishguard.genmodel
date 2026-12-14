@@ -1,9 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
-    xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" modelDirectory="/cm.enspd.phishguard.model/src-gen"
-    modelPluginID="cm.enspd.phishguard.model" modelName="Phishguard" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container"
+    xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" modelDirectory="/cm.enspd.phishguard.model/src-gen" modelPluginID="cm.enspd.phishguard.model"
+    modelName="Phishguard" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container"
     importerID="org.eclipse.emf.importer.ecore" complianceLevel="11.0" copyrightFields="false"
     operationReflection="true" importOrganizing="true">
   <foreignModel>phishguard.ecore</foreignModel>
-  <genPackages prefix="Phishguard" basePackage="cm.enspd" disposableProviderFactory="true" ecorePackage="phishguard.ecore#/"/>
+  <genPackages prefix="Phishguard" basePackage="cm.enspd" disposableProviderFactory="true"
+      ecorePackage="phishguard.ecore#/">
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="phishguard.ecore#//Operateur">
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//Operateur/ET"/>
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//Operateur/OU"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="phishguard.ecore#//Severite">
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//Severite/FAIBLE"/>
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//Severite/MOYENNE"/>
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//Severite/ELEVEE"/>
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//Severite/CRITIQUE"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="phishguard.ecore#//Action">
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//Action/JOURNALISER"/>
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//Action/ALERTER"/>
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//Action/BLOQUER"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="phishguard.ecore#//SourceListe">
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//SourceListe/PHISHTANK"/>
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//SourceListe/OPENPHISH"/>
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//SourceListe/URLHAUS"/>
+      <genEnumLiterals ecoreEnumLiteral="phishguard.ecore#//SourceListe/INTERNE"/>
+    </genEnums>
+    <genClasses ecoreClass="phishguard.ecore#//PolitiqueDetection">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//PolitiqueDetection/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//PolitiqueDetection/seuilSuspect"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//PolitiqueDetection/seuilDangereux"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference phishguard.ecore#//PolitiqueDetection/marques"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference phishguard.ecore#//PolitiqueDetection/listes"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference phishguard.ecore#//PolitiqueDetection/regles"/>
+    </genClasses>
+    <genClasses ecoreClass="phishguard.ecore#//Marque">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Marque/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Marque/libelle"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Marque/domainesOfficiels"/>
+    </genClasses>
+    <genClasses ecoreClass="phishguard.ecore#//ListeMots">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//ListeMots/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//ListeMots/mots"/>
+    </genClasses>
+    <genClasses ecoreClass="phishguard.ecore#//Regle">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Regle/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Regle/description"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Regle/desactivee"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Regle/operateur"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Regle/score"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Regle/severite"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//Regle/action"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference phishguard.ecore#//Regle/conditions"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="phishguard.ecore#//Condition"/>
+    <genClasses ecoreClass="phishguard.ecore#//ImitationMarque">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference phishguard.ecore#//ImitationMarque/marque"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//ImitationMarque/distanceMax"/>
+    </genClasses>
+    <genClasses ecoreClass="phishguard.ecore#//AgeDomaine">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//AgeDomaine/joursMax"/>
+    </genClasses>
+    <genClasses ecoreClass="phishguard.ecore#//ExtensionSuspecte">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//ExtensionSuspecte/extensions"/>
+    </genClasses>
+    <genClasses ecoreClass="phishguard.ecore#//MotsDansUrl">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference phishguard.ecore#//MotsDansUrl/liste"/>
+    </genClasses>
+    <genClasses ecoreClass="phishguard.ecore#//SansHttps"/>
+    <genClasses ecoreClass="phishguard.ecore#//AdresseIP"/>
+    <genClasses ecoreClass="phishguard.ecore#//LongueurUrl">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//LongueurUrl/max"/>
+    </genClasses>
+    <genClasses ecoreClass="phishguard.ecore#//Raccourcisseur"/>
+    <genClasses ecoreClass="phishguard.ecore#//ListeNoire">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute phishguard.ecore#//ListeNoire/source"/>
+    </genClasses>
+  </genPackages>
 </genmodel:GenModel>
