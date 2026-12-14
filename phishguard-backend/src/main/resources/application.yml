@@ -1,0 +1,68 @@
+# Configuration du serveur applicatif PhishGuard.
+# Aucun secret ici : tout ce qui est sensible vient de variables d'environnement (voir .env.exemple).
+spring:
+  application:
+    name: phishguard-backend
+  datasource:
+    url: ${PHISHGUARD_DB_URL:jdbc:postgresql://localhost:5432/phishguard}
+    username: ${PHISHGUARD_DB_UTILISATEUR:phishguard}
+    password: ${PHISHGUARD_DB_MOT_DE_PASSE:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 4MB
+  mvc:
+    async:
+      request-timeout: -1
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: ${PHISHGUARD_EN_TETES_PROXY:none}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+phishguard:
+  # Dossier des listes noires sous forme de fichiers (phishtank.txt, openphish.txt, urlhaus.txt, interne.txt)
+  # et des âges de domaines connus (ages-domaines.txt).
+  listes-dossier: ${PHISHGUARD_LISTES:../phishguard-idm/phishguard-engine/listes}
+  rdap: ${PHISHGUARD_RDAP:false}
+  jwt:
+    # Au moins 32 caractères. Vide : une clé aléatoire est tirée au démarrage (jetons perdus au redémarrage).
+    secret: ${PHISHGUARD_JWT_SECRET:}
+    duree: ${PHISHGUARD_JWT_DUREE:8h}
+  securite:
+    tentatives-avant-blocage: 5
+    duree-blocage: 15m
+    analyses-par-minute: ${PHISHGUARD_ANALYSES_PAR_MINUTE:60}
+    origines-autorisees: ${PHISHGUARD_ORIGINES:http://localhost:8080}
+  retention-analyses-jours: ${PHISHGUARD_RETENTION_JOURS:180}
+  # Comptes créés au premier démarrage s'ils n'existent pas (mot de passe vide : compte non créé).
+  comptes-initiaux:
+    - nom: ${PHISHGUARD_DEV_NOM:Developpeur}
+      email: ${PHISHGUARD_DEV_EMAIL:dev@phishguard.local}
+      mot-de-passe: ${PHISHGUARD_DEV_MOT_DE_PASSE:}
+      role: DEVELOPPEUR
+    - nom: ${PHISHGUARD_ANALYSTE_NOM:Analyste}
+      email: ${PHISHGUARD_ANALYSTE_EMAIL:analyste@phishguard.local}
+      mot-de-passe: ${PHISHGUARD_ANALYSTE_MOT_DE_PASSE:}
+      role: ANALYSTE
