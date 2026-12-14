@@ -32,36 +32,29 @@ pour l'exemple fourni : la plateforme compile et tourne même avant d'avoir rela
 
 ## Mise en route dans Eclipse (Eclipse Modeling Tools + Xtext, ATL, Acceleo 3)
 
-> Procédure détaillée avec points de contrôle : [`docs/GUIDE_ECLIPSE.md`](docs/GUIDE_ECLIPSE.md).
+> Procédure détaillée avec points de contrôle, dépannage et démonstration de soutenance :
+> [`docs/GUIDE_ECLIPSE.md`](docs/GUIDE_ECLIPSE.md).
 
-1. **Métamodèle** — `File > Import > Existing Projects into Workspace` : `cm.enspd.phishguard.model`.
-   Ouvrir `phishguard.genmodel` → clic droit sur la racine → *Generate Model Code*.
-   Vérifier les contraintes : ouvrir `models/politique-cameroun.xmi` avec l'éditeur réflexif → *Validate*.
-2. **DSL** — `File > New > Xtext Project` : nom `cm.enspd.phishguard.dsl`, langage
-   `cm.enspd.phishguard.dsl.PhishGuardDsl`, extension `phg`. Remplacer le `.xtext` créé par celui de ce dossier.
-   Dans le `.mwe2` **créé par l'assistant** (il correspond à la version d'Xtext installée), garder tout et
-   ajouter seulement dans `language = StandardLanguage { … }` la ligne
-   `referencedResource = "platform:/resource/cm.enspd.phishguard.model/model/phishguard.genmodel"`
-   (le `.mwe2` de ce dossier sert de référence). Copier `Phg2Xmi.java`, puis ajouter dans *Require-Bundle*
-   du MANIFEST du projet DSL : `cm.enspd.phishguard.model`, `org.eclipse.ocl.pivot`,
-   `org.eclipse.ocl.xtext.essentialocl`. Clic droit sur le `.mwe2` → *Run As > MWE2 Workflow*.
-3. **Tester le DSL** — *Run As > Eclipse Application*. Dans l'Eclipse lancé, créer un projet,
-   y copier `politique-cameroun.phg` : coloration, complétion et erreurs OCL apparaissent.
-   Produire le XMI : lancer `Phg2Xmi politique-cameroun.phg politique-cameroun.xmi`
-   (ou utiliser directement le `.phg` comme entrée ATL dans l'Eclipse lancé).
-   `Phg2Xmi` enregistre lui-même les délégués OCL Pivot : sans cela, hors IDE, EMF répond
-   « Unable to find delegate » pour chaque contrainte. Un `.phg` qui viole une contrainte doit être refusé
-   (code de sortie 3) : c'est un bon test à montrer.
-4. **ATL** — importer `cm.enspd.phishguard.transfo`, ouvrir `Politique2Moteur.launch` (*Run*) :
-   produit `models/moteur.xmi`, à comparer avec `moteur-attendu.xmi`.
-5. **Acceleo** — importer `cm.enspd.phishguard.gen` (ou créer un *Acceleo Project* du même nom et y
-   copier `generate.mtl` et `MetamodeleMoteur.java`). Le builder Acceleo crée `Generate.java` à côté de
-   `generate.mtl` (module marqué `@main`). Le PSM `moteur.ecore` n'ayant pas de code EMF généré, il faut
-   l'enregistrer : dans `Generate.java`, méthode `registerPackages`, remplacer `@generated` par
-   `@generated NOT` et ajouter à la fin `MetamodeleMoteur.enregistrer(resourceSet);`.
-   *Run As > Acceleo Application* : modèle `/cm.enspd.phishguard.transfo/models/moteur.xmi`,
-   dossier cible `/phishguard-engine/src-gen`. Si le répertoire de travail du lancement n'est pas le projet
-   `cm.enspd.phishguard.gen`, ajouter l'argument VM `-Dphishguard.moteur.ecore=<chemin de moteur.ecore>`.
+Les projets Xtext, le code EMF et le lanceur Acceleo sont déjà dans le dépôt : il suffit d'importer les
+7 projets de ce dossier (*Existing Projects into Workspace*, **sans** les copier dans le workspace).
+
+Java : **JDK 17** associé aux environnements JavaSE-11 et JavaSE-17 (compilation), **JDK 21** choisi dans
+chaque configuration de lancement (MWE2, Eclipse Application, Phg2Xmi, ATL, Acceleo).
+
+1. **Métamodèle** — `phishguard.genmodel` → *Open With > EMF Generator* → *Generate Model Code*
+   (seulement si `phishguard.ecore` change).
+2. **DSL** — `GeneratePhishGuardDsl.mwe2` importe le métamodèle (`referencedResource`) ; à relancer
+   seulement si la grammaire change. Le MANIFEST du DSL déclare Guava (en premier), `jakarta.inject`,
+   le projet modèle et OCL.
+3. **Tester le DSL** — *Run As > Eclipse Application* : coloration, complétion et erreurs OCL sur un `.phg`.
+   `Phg2Xmi` (*Java Application*, arguments entre guillemets) produit `politique-cameroun.xmi` ; il
+   enregistre lui-même le métamodèle et les délégués OCL Pivot, et refuse un `.phg` qui viole une
+   contrainte (code de sortie 3).
+4. **ATL** — `Politique2Moteur.launch` produit `models/moteur.xmi`, à comparer avec `moteur-attendu.xmi`.
+5. **Acceleo** — `cm.enspd.phishguard.gen/model/moteur.ecore` est une copie du PSM (Acceleo 3 ne résout
+   que les métamodèles de son projet : la recopier si le PSM change). `Generate.java` enregistre le PSM
+   (`registerPackages` en `@generated NOT`). *Acceleo Application* : modèle
+   `/cm.enspd.phishguard.transfo/models/moteur.xmi`, cible `/phishguard-engine/src-gen`.
 6. **Plateforme** — importer `phishguard-engine` (projet Java, `src` + `src-gen`), ou en ligne de commande :
 
 ```sh
