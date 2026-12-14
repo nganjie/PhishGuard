@@ -13,8 +13,9 @@ import java.util.regex.Pattern;
  */
 public final class ExtracteurUrls {
 
+    /** Le lien ne doit pas suivre « @ » : la partie droite d'une adresse e-mail n'est pas un lien. */
     private static final Pattern LIEN = Pattern.compile(
-            "(?i)\\b((?:https?://|www\\.)[^\\s<>\"']+|[a-z0-9][a-z0-9.-]*\\.[a-z]{2,}(?:/[^\\s<>\"']*)?)");
+            "(?i)(?<![@\\w.-])((?:https?://|www\\.)[^\\s<>\"']+|[a-z0-9][a-z0-9.-]*\\.[a-z]{2,}(?:/[^\\s<>\"']*)?)");
 
     private ExtracteurUrls() { }
 
@@ -24,7 +25,7 @@ public final class ExtracteurUrls {
         Matcher m = LIEN.matcher(texte);
         while (m.find()) {
             String l = m.group(1).replaceAll("[.,;:!?)]+$", "");
-            if (l.contains("@")) continue; // adresse e-mail, pas un lien
+            if (l.contains("@")) continue; // identifiants dans l'URL (user@hote) : traités comme e-mail
             liens.add(l);
         }
         return new ArrayList<>(liens);
