@@ -31,7 +31,8 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
 - Build Maven à la racine (`pom.xml` agrégateur) : `phishguard-idm/phishguard-engine` (+ tests JUnit) et `phishguard-backend`.
 - Backend Spring Boot (`../phishguard-backend`, lot 1) : analyse URL/message, SSE, historique, JWT + blocage, RBAC,
   limite 60/min, versions de politique JSON + activation à chaud + retour arrière, listes noires, audit, purge 180 j,
-  Flyway (table `"analyse"` entre guillemets : mot réservé PostgreSQL). Docker : `docker-compose.yml` + `.env.exemple`.
+  Flyway (table `"analyse"` entre guillemets : mot réservé PostgreSQL). Docker : `docker-compose.yml` (backend seul, joint le PostgreSQL
+  installé sur le PC de l'étudiant via `host.docker.internal` : pas de conteneur de base, choix de l'étudiant) + `.env.exemple`.
 
 ## Décisions prises (ne pas remettre en cause sans demander)
 - Périmètre : **URL uniquement**. Un message collé (SMS, WhatsApp) est accepté : on en extrait les liens.
@@ -61,7 +62,7 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
 2. FAIT (lot 1) : backend Spring Boot, endpoints de la section 3.7 sauf propositions ; JPA + PostgreSQL.
 3. FAIT : rechargement à chaud (`MoteurActif`), versions en base, activation / retour arrière.
 4. À FAIRE : propositions de règles + circuit de validation + éditeur Monaco (coloration du DSL).
-5. Docker Compose backend + PostgreSQL : FAIT (non testé faute de Docker dans l'environnement de Claude) ; reste Nginx et la page web.
+5. Docker Compose (backend seul, PostgreSQL de la machine) : FAIT (non testé faute de Docker dans l'environnement de Claude) ; reste Nginx et la page web.
 
 ## Conventions
 - Vocabulaire métier **en français** (cohérent avec le DSL et les métamodèles) ; conventions Java standard.

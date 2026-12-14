@@ -42,6 +42,23 @@ Les propositions de règles (`/api/v1/propositions`) arrivent dans le lot suivan
 | `PHISHGUARD_LISTES` | dossier des listes noires (`phishtank.txt`, `interne.txt`…) et `ages-domaines.txt` |
 | `PHISHGUARD_ORIGINES`, `PHISHGUARD_RDAP`, `PHISHGUARD_RETENTION_JOURS` | CORS, RDAP, conservation des analyses (180 jours) |
 
+## Base de données
+
+Le backend utilise un PostgreSQL déjà installé (16 conseillé) ; aucun conteneur de base n'est créé.
+Une seule fois, avec psql ou pgAdmin connecté en superutilisateur (`postgres`) :
+
+```sql
+CREATE USER phishguard PASSWORD 'mot-de-passe-de-ton-choix';
+CREATE DATABASE phishguard OWNER phishguard;
+```
+
+Les tables sont créées par Flyway au premier démarrage du backend. Le même mot de passe va dans
+`PHISHGUARD_DB_MOT_DE_PASSE` (fichier `.env`).
+
+Pour les tests d'intégration sur ce même serveur, créer aussi une base vide `phishguard_test`
+(`CREATE DATABASE phishguard_test OWNER phishguard;`) et définir `PHISHGUARD_TEST_DB_URL`
+(`jdbc:postgresql://localhost:5432/phishguard_test`) et `PHISHGUARD_TEST_DB_MOT_DE_PASSE`.
+
 ## Lancer sans Docker
 
 Avec un PostgreSQL local et une base `phishguard` :
@@ -54,4 +71,12 @@ mvn -B -DskipTests install
 java -jar phishguard-backend/target/phishguard-backend.jar
 ```
 
-(variables ci-dessus définies au préalable). Avec Docker : voir le [README racine](../README.md).
+(variables ci-dessus définies au préalable).
+
+## Lancer avec Docker
+
+Seul le backend est conteneurisé ; il joint le PostgreSQL de la machine par `host.docker.internal`
+(voir `docker-compose.yml` et `.env.exemple` à la racine).
+Si le journal du backend affiche `no pg_hba.conf entry for host …`, PostgreSQL refuse l'adresse du conteneur :
+ajouter dans `pg_hba.conf` une ligne `host phishguard phishguard <adresse indiquée>/32 scram-sha-256`,
+puis recharger PostgreSQL (`SELECT pg_reload_conf();`).

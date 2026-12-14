@@ -21,11 +21,14 @@ s'il est défini, sinon un conteneur Testcontainers si Docker est disponible, si
 
 ## Lancer avec Docker
 
+Le backend tourne en conteneur et utilise le **PostgreSQL déjà installé sur la machine**
+(créer l'utilisateur et la base : voir [phishguard-backend/README.md](phishguard-backend/README.md#base-de-données)).
+
 ```bash
-cp .env.exemple .env
+copy .env.exemple .env
 ```
 
-Remplir `.env` (mot de passe de la base, clé JWT, mots de passe des comptes), puis :
+(`cp` sous Linux/macOS). Remplir `.env` (connexion à la base, clé JWT, mots de passe des comptes), puis :
 
 ```bash
 docker compose up -d --build

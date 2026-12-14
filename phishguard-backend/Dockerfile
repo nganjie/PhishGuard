@@ -2,6 +2,7 @@
 # Image du backend PhishGuard. Contexte de construction : la racine du dépôt
 #   docker build -f phishguard-backend/Dockerfile -t phishguard-backend .
 # (docker compose s'en charge, voir docker-compose.yml).
+# La base de données n'est pas dans l'image : PostgreSQL de la machine hôte (PHISHGUARD_DB_URL).
 
 # --- Étape 1 : compilation du moteur et du backend (tests exécutés hors image, par mvn verify)
 FROM maven:3.9-eclipse-temurin-21 AS construction
