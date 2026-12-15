@@ -76,4 +76,5 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
 - Ne jamais modifier `src-gen/` à la main, sauf dans les zones `// Start of user code … // End of user code`.
 - Ne pas casser la compilation de `phishguard-engine` ni la conformité des modèles aux `.ecore`.
 - Tests d'URL : utiliser des domaines fictifs ou des listes publiques, jamais de copie de vraie page.
+- Livrables du cahier des charges : `../livrables/` (PDF + index README), régénérés depuis les .md et les .docx de `docs/`.
 - Commits : Conventional Commits (`feat(dsl): …`) ; branches `main`, `develop`, `feature/*`.
