@@ -66,6 +66,9 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
    package backend `proposition`, migration V2 (verrouillage optimiste).
    FAIT : interface web (`phishguard-backend/src/main/resources/static`, JS sans framework, modules ES), Monaco par WebJar
    (dépendances npm exclues), langue `phishguard` dans `js/dsl.js` ; testée de bout en bout avec Playwright.
+   FAIT : mode test F-16 — `phishguard-engine/src/cm/enspd/phishguard/evaluation` (JeuReference, EvaluateurPolitique),
+   jeu étiqueté `jeux/urls-reference.txt` (« PHISHING url » / « LEGITIME url »), endpoint `/versions/{id}/test`, bouton dans la page Politique.
+   Faux positif connu : orange-recettes-cuisine.com (SUSPECT, attendu SÛR).
 5. Docker Compose (backend seul, PostgreSQL de la machine) : FAIT (non testé faute de Docker dans l'environnement de Claude) ; Nginx inutile tant que le backend sert lui-même les pages.
 
 ## Conventions

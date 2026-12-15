@@ -1,6 +1,8 @@
 package cm.enspd.phishguard.backend.politique;
 
 import cm.enspd.phishguard.backend.commun.ExceptionApi;
+import cm.enspd.phishguard.evaluation.EvaluateurPolitique;
+import jakarta.validation.constraints.Size;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -11,6 +13,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -47,6 +50,14 @@ public class PolitiqueController {
     @Operation(summary = "Activer une version, ou revenir à une version antérieure, sans redémarrage (développeur)")
     public ServicePolitiques.VersionDto activer(@PathVariable UUID id, @AuthenticationPrincipal Jwt jeton) {
         return politiques.activer(id, utilisateur(jeton));
+    }
+
+    @PostMapping("/versions/{id}/test")
+    @Operation(summary = "Mode test : évaluer une version sur le jeu d'URL de référence, ou sur un jeu étiqueté envoyé "
+            + "en texte brut (« PHISHING url » / « LEGITIME url » par ligne) ; rapport des faux positifs et faux négatifs")
+    public EvaluateurPolitique.Rapport tester(@PathVariable UUID id,
+                                              @RequestBody(required = false) @Size(max = 200_000) String jeu) {
+        return politiques.tester(id, jeu);
     }
 
     @GetMapping("/versions")

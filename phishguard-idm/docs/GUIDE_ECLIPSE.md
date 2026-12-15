@@ -324,10 +324,11 @@ Le même lancement exécute **deux gabarits** sur le même modèle :
 Les deux sorties d'Acceleo doivent produire **exactement** les mêmes verdicts.
 `phishguard-engine` → `src/cm/enspd/phishguard/app/TestParite.java` → *Run As > Java Application*
 (JRE **jdk-21**, *Encoding* UTF-8). Il compare le moteur Java généré et le moteur construit depuis le JSON
-par `ChargeurPolitique`, sur le jeu `jeux/urls-reference.txt` (domaines fictifs). Fin attendue :
+par `ChargeurPolitique`, sur le jeu `jeux/urls-reference.txt` (domaines fictifs ; chaque ligne commence par
+son étiquette `PHISHING` ou `LEGITIME`, utilisée par le mode test de la plateforme). Fin attendue :
 
 ```
-19 URL comparées, 8 règles sur 8 déclenchées au moins une fois.
+20 URL comparées, 8 règles sur 8 déclenchées au moins une fois.
 PARITÉ OK : verdicts Java == verdicts JSON.
 ```
 

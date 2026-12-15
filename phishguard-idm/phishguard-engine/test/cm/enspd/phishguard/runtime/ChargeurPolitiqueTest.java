@@ -38,8 +38,7 @@ class ChargeurPolitiqueTest {
     }
 
     static List<String> urlsReference() throws IOException {
-        return Files.readAllLines(Path.of("jeux/urls-reference.txt"), StandardCharsets.UTF_8).stream()
-                .map(String::strip).filter(l -> !l.isEmpty() && !l.startsWith("#")).toList();
+        return cm.enspd.phishguard.evaluation.JeuReference.urls(Path.of("jeux/urls-reference.txt"));
     }
 
     @Test

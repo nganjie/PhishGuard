@@ -1,13 +1,13 @@
 package cm.enspd.phishguard.app;
 
+import cm.enspd.phishguard.evaluation.JeuReference;
+
 import cm.enspd.phishguard.runtime.ChargeurPolitique;
 import cm.enspd.phishguard.runtime.Declenchement;
 import cm.enspd.phishguard.runtime.MoteurDetection;
 import cm.enspd.phishguard.runtime.RegleDetection;
 import cm.enspd.phishguard.runtime.ResultatAnalyse;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,8 +36,7 @@ public final class TestParite {
         List<String> ecarts = new ArrayList<>();
         comparerStructure(java, depuisJson, ecarts);
 
-        List<String> jeu = Files.readAllLines(urls, StandardCharsets.UTF_8).stream()
-                .map(String::strip).filter(l -> !l.isEmpty() && !l.startsWith("#")).toList();
+        List<String> jeu = JeuReference.urls(urls);
         Set<String> reglesDeclenchees = new TreeSet<>();
         for (String url : jeu) {
             ResultatAnalyse a = java.analyser(url);

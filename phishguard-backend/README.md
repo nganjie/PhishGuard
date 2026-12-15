@@ -26,7 +26,7 @@ aucune ressource n'est chargée depuis Internet, ce qui respecte la politique CS
 | Tableau de bord | connecté | alertes en direct par SSE (F-04), historique filtrable par verdict et date (F-13) |
 | Mes propositions | analyste | éditeur Monaco du DSL : coloration, complétion (Ctrl+Espace), erreurs soulignées en direct avec ligne et colonne ; brouillon, soumission, statut et motif du refus (F-06, F-07, F-12, F-15) |
 | Revue | développeur | file des propositions : prendre en revue, valider, refuser avec motif, marquer déployée, retirer (F-08) |
-| Politique | connecté | politique en service et son DSL ; dépôt d'une version, activation et retour arrière pour le développeur (F-10, F-11) |
+| Politique | connecté | politique en service et son DSL ; dépôt d'une version, activation et retour arrière pour le développeur (F-10, F-11) ; bouton « Tester » par version : rapport des faux positifs et faux négatifs (F-16) |
 | Listes noires | connecté | consultation ; ajout par le développeur (F-14) |
 
 À sa connexion, l'analyste voit un bandeau s'il y a eu des décisions sur ses propositions depuis sa dernière visite (F-17).
@@ -44,6 +44,7 @@ aucune ressource n'est chargée depuis Internet, ce qui respecte la politique CS
 | GET | `/api/v1/politiques/versions` | ANALYSTE, DEVELOPPEUR |
 | POST | `/api/v1/politiques/versions` | DEVELOPPEUR — multipart `politique` (JSON) + `dsl` |
 | POST | `/api/v1/politiques/versions/{id}/activer` | DEVELOPPEUR — 404 inconnue, 409 déjà active |
+| POST | `/api/v1/politiques/versions/{id}/test` | ANALYSTE, DEVELOPPEUR — mode test (F-16) sur le jeu de référence, ou sur un jeu étiqueté envoyé en texte brut ; le moteur en service n'est pas touché |
 | GET / POST | `/api/v1/listes-noires` | lecture ANALYSTE, DEVELOPPEUR ; ajout DEVELOPPEUR (409 si doublon) |
 | POST | `/api/v1/propositions` | ANALYSTE — `{titre, texteDsl, soumettre}` ; soumission refusée (400 `DSL_INVALIDE`, erreurs dans `details`) si le texte est faux |
 | PUT | `/api/v1/propositions/{id}` | ANALYSTE auteur — modifier son brouillon (409 s'il est déjà soumis) |
@@ -59,6 +60,11 @@ Les propositions de règles (`/api/v1/propositions`) arrivent dans le lot suivan
 Une proposition contient une ou plusieurs règles (avec, au besoin, leurs propres `marque` et `mots`), sans
 l'en-tête `politique`. Elle est vérifiée dans le contexte de la politique active : ses marques et listes de mots
 sont utilisables, et une règle de même nom est signalée par un avertissement (elle la remplacera).
+
+Le **jeu d'URL de référence** est `phishguard-idm/phishguard-engine/jeux/urls-reference.txt`, embarqué dans le jar.
+Chaque ligne porte son étiquette : `PHISHING url` (doit obtenir au moins SUSPECT) ou `LEGITIME url` (devrait rester SÛR,
+ne doit jamais être bloquée). Une version est **conforme** quand il n'y a aucun faux négatif et aucun site légitime bloqué ;
+les faux positifs sont signalés sans rendre la version non conforme.
 
 ## Configuration (variables d'environnement)
 

@@ -2,6 +2,8 @@ package cm.enspd.phishguard.backend.politique;
 
 import cm.enspd.phishguard.backend.audit.ServiceAudit;
 import cm.enspd.phishguard.backend.commun.ExceptionApi;
+import cm.enspd.phishguard.evaluation.EvaluateurPolitique;
+import cm.enspd.phishguard.evaluation.JeuReference;
 import cm.enspd.phishguard.runtime.ChargeurPolitique;
 import cm.enspd.phishguard.runtime.MoteurDetection;
 import cm.enspd.phishguard.runtime.RegleDetection;
@@ -9,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -84,6 +88,29 @@ public class ServicePolitiques {
         audit.enregistrer(developpeur, retour ? "RETOUR_ARRIERE" : "ACTIVATION_VERSION",
                 "version " + activee.getNumero() + (numeroPrecedent == null ? "" : " (avant : " + numeroPrecedent + ")"));
         return VersionDto.de(activee);
+    }
+
+    /** Taille maximale d'un jeu d'URL fourni par le développeur. */
+    static final int CAS_MAX = 500;
+
+    /**
+     * Mode test (F-16) : évalue une version sur le jeu d'URL de référence (ou sur le jeu étiqueté fourni),
+     * sans toucher au moteur en service.
+     */
+    public EvaluateurPolitique.Rapport tester(UUID id, String jeuFourni) {
+        VersionPolitique v = versions.findById(id)
+                .orElseThrow(() -> ExceptionApi.introuvable("Version de politique inconnue : " + id));
+        List<JeuReference.Cas> jeu;
+        try {
+            jeu = jeuFourni == null || jeuFourni.isBlank() ? JeuReference.embarque() : JeuReference.lire(jeuFourni);
+        } catch (IllegalArgumentException e) {
+            throw ExceptionApi.invalide("Jeu d'URL invalide — " + e.getMessage());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        if (jeu.isEmpty()) throw ExceptionApi.invalide("Jeu d'URL vide");
+        if (jeu.size() > CAS_MAX) throw ExceptionApi.invalide("Jeu d'URL de plus de " + CAS_MAX + " lignes");
+        return EvaluateurPolitique.evaluer(ChargeurPolitique.depuisTexte(v.getPolitiqueJson()), jeu);
     }
 
     public List<VersionDto> lister() {

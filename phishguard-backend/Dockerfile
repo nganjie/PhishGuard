@@ -11,6 +11,7 @@ COPY pom.xml .
 COPY phishguard-idm/phishguard-engine/pom.xml phishguard-idm/phishguard-engine/pom.xml
 COPY phishguard-idm/phishguard-engine/src phishguard-idm/phishguard-engine/src
 COPY phishguard-idm/phishguard-engine/src-gen phishguard-idm/phishguard-engine/src-gen
+COPY phishguard-idm/phishguard-engine/jeux phishguard-idm/phishguard-engine/jeux
 COPY phishguard-idm/exemples phishguard-idm/exemples
 COPY phishguard-backend/pom.xml phishguard-backend/pom.xml
 COPY phishguard-backend/src/main phishguard-backend/src/main

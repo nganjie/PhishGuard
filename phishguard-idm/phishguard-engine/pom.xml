@@ -7,7 +7,7 @@
     <!--
         Moteur de détection empaqueté en bibliothèque pour le serveur applicatif.
         Garde la disposition du projet Eclipse : src/ (code manuel) et src-gen/ (code généré par Acceleo).
-        Ressources embarquées : politiques/*.json (gabarit Acceleo JSON) et exemples/*.phg (texte DSL).
+        Ressources embarquées : politiques/*.json (gabarit Acceleo JSON), exemples/*.phg (texte DSL) et jeux/ (jeu d'URL de référence).
     -->
     <groupId>cm.enspd.phishguard</groupId>
     <artifactId>phishguard-engine</artifactId>
@@ -44,6 +44,10 @@
                 <includes>
                     <include>*.phg</include>
                 </includes>
+            </resource>
+            <resource>
+                <directory>jeux</directory>
+                <targetPath>jeux</targetPath>
             </resource>
         </resources>
         <plugins>

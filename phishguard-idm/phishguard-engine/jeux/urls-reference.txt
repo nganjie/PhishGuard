@@ -1,38 +1,42 @@
-# Jeu d'URL de référence pour le test de parité Java / JSON.
-# Domaines fictifs ou neutres uniquement ; une URL par ligne, « # » pour un commentaire.
-# Chaque règle de la politique ProtectionCameroun doit se déclencher au moins une fois.
+# Jeu d'URL de référence : test de parité Java / JSON et mode test d'une politique (F-16).
+# Domaines fictifs ou neutres uniquement. Une URL par ligne, précédée de l'étiquette attendue :
+#   PHISHING  : doit obtenir au moins SUSPECT (sinon : faux négatif) ;
+#   LEGITIME  : devrait rester SÛR (sinon : faux positif) et ne doit jamais être bloquée.
+# « # » commence un commentaire. Chaque règle de la politique ProtectionCameroun doit se déclencher au moins une fois.
 
-# Sites légitimes
-https://www.mtn.cm/momo
-https://orange.cm/fr/orange-money
-https://www.google.com/search?q=enspd
-https://afrilandfirstbank.com/particuliers
+# Sites légitimes et domaines officiels
+LEGITIME https://www.mtn.cm/momo
+LEGITIME https://mtn.com/
+LEGITIME https://orange.cm/fr/orange-money
+LEGITIME https://www.google.com/search?q=enspd
+LEGITIME https://afrilandfirstbank.com/particuliers
 
 # Imitation de marques (ImitationMobileMoney, ImitationBanque, DomaineTropRecent)
-https://mtn-momo-bonus.xyz/login
-https://0range-money.top/verify-pin
-https://afrilandfirstbnk.com/compte/update
-https://mtn-cm.com/recharge
-https://orange-recettes-cuisine.com/jus
+PHISHING https://mtn-momo-bonus.xyz/login
+PHISHING https://0range-money.top/verify-pin
+PHISHING https://afrilandfirstbnk.com/compte/update
+PHISHING https://mtn-cm.com/recharge
+# Site de cuisine qui contient le nom de la marque : piège à faux positif.
+LEGITIME https://orange-recettes-cuisine.com/jus
 
 # Liste noire interne (ListeNoireConnue)
-http://phishing-test-enspd.com/pay
+PHISHING http://phishing-test-enspd.com/pay
 
 # Extension abusée + mot sensible (ExtensionAbusee)
-https://cadeau-gratuit.click/gagnant
-https://promo-noel.buzz/actualites
+PHISHING https://cadeau-gratuit.click/gagnant
+LEGITIME https://promo-noel.buzz/actualites
 
 # Adresse IP (HoteAdresseIP)
-http://192.168.10.5/secure/login.php
-https://10.0.0.8/accueil
+PHISHING http://192.168.10.5/secure/login.php
+LEGITIME https://10.0.0.8/accueil
 
-# Page sensible sans HTTPS (FormulaireNonChiffre)
-http://banque-exemple.cm/password/reset
-http://journal-exemple.cm/sport
+# Page sensible sans HTTPS (FormulaireNonChiffre) : site réel mal configuré, pas une imitation.
+LEGITIME http://banque-exemple.cm/password/reset
+LEGITIME http://journal-exemple.cm/sport
 
 # Lien masqué (LienMasque)
-https://bit.ly/3xYzAbC
-https://exemple-fictif.cm/chemin/tres/long/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+LEGITIME https://bit.ly/3xYzAbC
+LEGITIME https://exemple-fictif.cm/chemin/tres/long/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
 # Cumul de plusieurs règles
-http://paiement-rapide.xyz/login
+PHISHING http://paiement-rapide.xyz/login
