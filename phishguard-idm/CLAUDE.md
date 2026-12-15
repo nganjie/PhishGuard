@@ -63,8 +63,10 @@ Barème : Ecore+OCL 4, Xtext 4, ATL 4, Acceleo 4, cohérence de la chaîne 2, ra
 3. FAIT : rechargement à chaud (`MoteurActif`), versions en base, activation / retour arrière.
 4. FAIT : propositions de règles + circuit de validation (F-06/07/08/12) et vérification de syntaxe (F-15) :
    `phishguard-engine/src/cm/enspd/phishguard/verification/VerificateurDsl` (analyseur du DSL + contraintes OCL, sans Xtext),
-   package backend `proposition`, migration V2 (verrouillage optimiste). À FAIRE : page web avec éditeur Monaco.
-5. Docker Compose (backend seul, PostgreSQL de la machine) : FAIT (non testé faute de Docker dans l'environnement de Claude) ; reste Nginx et la page web.
+   package backend `proposition`, migration V2 (verrouillage optimiste).
+   FAIT : interface web (`phishguard-backend/src/main/resources/static`, JS sans framework, modules ES), Monaco par WebJar
+   (dépendances npm exclues), langue `phishguard` dans `js/dsl.js` ; testée de bout en bout avec Playwright.
+5. Docker Compose (backend seul, PostgreSQL de la machine) : FAIT (non testé faute de Docker dans l'environnement de Claude) ; Nginx inutile tant que le backend sert lui-même les pages.
 
 ## Conventions
 - Vocabulaire métier **en français** (cohérent avec le DSL et les métamodèles) ; conventions Java standard.

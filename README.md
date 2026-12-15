@@ -34,6 +34,7 @@ copy .env.exemple .env
 docker compose up -d --build
 ```
 
+Interface web : http://localhost:8080/ (vérification publique ; connexion analyste ou développeur pour le reste).
 API et documentation : http://localhost:8080/swagger-ui.html
 
 ## Branches

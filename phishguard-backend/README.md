@@ -14,6 +14,23 @@ et sert la politique de détection générée par la chaîne IDM.
    version, les suivantes utilisent la nouvelle. Activer une version antérieure = **retour arrière**.
 4. Au premier démarrage, la politique embarquée (`ProtectionCameroun.json` + `politique-cameroun.phg`) devient la version 1.
 
+## Interface web
+
+Servie par le backend lui-même sur `http://localhost:8080/` (HTML, CSS et JavaScript sans framework, dans
+`src/main/resources/static`). L'éditeur **Monaco** est embarqué par la dépendance Maven `org.webjars.npm:monaco-editor` :
+aucune ressource n'est chargée depuis Internet, ce qui respecte la politique CSP `default-src 'self'`.
+
+| Page | Accès | Rôle |
+|---|---|---|
+| Vérifier | public | analyser un lien ou un message entier ; verdict, score, règles et raisons (F-01 à F-03) |
+| Tableau de bord | connecté | alertes en direct par SSE (F-04), historique filtrable par verdict et date (F-13) |
+| Mes propositions | analyste | éditeur Monaco du DSL : coloration, complétion (Ctrl+Espace), erreurs soulignées en direct avec ligne et colonne ; brouillon, soumission, statut et motif du refus (F-06, F-07, F-12, F-15) |
+| Revue | développeur | file des propositions : prendre en revue, valider, refuser avec motif, marquer déployée, retirer (F-08) |
+| Politique | connecté | politique en service et son DSL ; dépôt d'une version, activation et retour arrière pour le développeur (F-10, F-11) |
+| Listes noires | connecté | consultation ; ajout par le développeur (F-14) |
+
+À sa connexion, l'analyste voit un bandeau s'il y a eu des décisions sur ses propositions depuis sa dernière visite (F-17).
+
 ## API (cahier des charges, section 3.7)
 
 | Méthode | Chemin | Accès |
