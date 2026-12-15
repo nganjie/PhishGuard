@@ -1,0 +1,10 @@
+# Certificat HTTPS obtenu automatiquement (Let's Encrypt) pour le domaine public.
+{$PHISHGUARD_DOMAINE} {
+	# Compression sauf pour le flux d'alertes en direct (SSE), qui doit partir tout de suite.
+	@compressible not path /api/v1/alertes/flux
+	encode @compressible gzip
+	reverse_proxy backend:8080 {
+		# Alertes en direct (SSE) : pas de mise en tampon.
+		flush_interval -1
+	}
+}

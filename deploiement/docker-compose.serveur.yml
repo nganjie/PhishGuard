@@ -1,0 +1,71 @@
+# PhishGuard sur un serveur : PostgreSQL en conteneur + backend + Caddy (HTTPS automatique).
+# À lancer depuis la racine du dépôt cloné sur le serveur :
+#   docker compose -f deploiement/docker-compose.serveur.yml --env-file deploiement/.env up -d --build
+# Procédure complète : deploiement/DEPLOIEMENT.md
+
+name: phishguard
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: phishguard
+      POSTGRES_USER: phishguard
+      POSTGRES_PASSWORD: ${PHISHGUARD_DB_MOT_DE_PASSE:?définir PHISHGUARD_DB_MOT_DE_PASSE dans deploiement/.env}
+    volumes:
+      - donnees-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U phishguard -d phishguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ..
+      dockerfile: phishguard-backend/Dockerfile
+    image: phishguard-backend:serveur
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PHISHGUARD_DB_URL: jdbc:postgresql://postgres:5432/phishguard
+      PHISHGUARD_DB_UTILISATEUR: phishguard
+      PHISHGUARD_DB_MOT_DE_PASSE: ${PHISHGUARD_DB_MOT_DE_PASSE}
+      PHISHGUARD_JWT_SECRET: ${PHISHGUARD_JWT_SECRET:?définir PHISHGUARD_JWT_SECRET (32 caractères minimum) dans deploiement/.env}
+      PHISHGUARD_DEV_EMAIL: ${PHISHGUARD_DEV_EMAIL:-dev@phishguard.local}
+      PHISHGUARD_DEV_MOT_DE_PASSE: ${PHISHGUARD_DEV_MOT_DE_PASSE:-}
+      PHISHGUARD_ANALYSTE_EMAIL: ${PHISHGUARD_ANALYSTE_EMAIL:-analyste@phishguard.local}
+      PHISHGUARD_ANALYSTE_MOT_DE_PASSE: ${PHISHGUARD_ANALYSTE_MOT_DE_PASSE:-}
+      # Adresse publique : seule origine autorisée pour les appels du navigateur.
+      PHISHGUARD_ORIGINES: https://${PHISHGUARD_DOMAINE:?définir PHISHGUARD_DOMAINE dans deploiement/.env}
+      # Derrière un proxy HTTPS : lire X-Forwarded-For / X-Forwarded-Proto (adresse du client pour la limite de débit).
+      PHISHGUARD_EN_TETES_PROXY: framework
+      PHISHGUARD_RDAP: ${PHISHGUARD_RDAP:-true}
+    # Accessible depuis le serveur seulement (pour un proxy déjà en place) ; Caddy passe par le réseau interne.
+    ports:
+      - "127.0.0.1:${PHISHGUARD_PORT_LOCAL:-8080}:8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    # Profil « https » : à activer seulement si les ports 80 et 443 du serveur sont libres.
+    profiles: ["https"]
+    depends_on:
+      - backend
+    environment:
+      PHISHGUARD_DOMAINE: ${PHISHGUARD_DOMAINE}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - donnees-caddy:/data
+      - config-caddy:/config
+
+volumes:
+  donnees-postgres:
+  donnees-caddy:
+  config-caddy:
