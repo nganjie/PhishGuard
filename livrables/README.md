@@ -16,6 +16,7 @@ Ce dossier rassemble les livrables définis dans la section 4 du cahier des char
 
 Documents complémentaires :
 
+- [PhishGuard_Presentation.pptx](PhishGuard_Presentation.pptx) (et sa version PDF) : support de la soutenance, 19 diapositives avec notes de présentation.
 - `phishguard-idm/docs/PARCOURS_REGLE.md` : le parcours complet d'une règle, de la proposition de l'analyste à sa mise en service.
 - `captures/` : captures d'écran de l'interface utilisées dans la documentation.
 
