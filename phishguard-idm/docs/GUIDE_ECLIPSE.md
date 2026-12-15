@@ -506,6 +506,9 @@ d'Xtext les rend incompatibles.
 
 ## Annexe C — Démonstration en 5 minutes (soutenance)
 
+Avec la plateforme web (proposition, revue, test, activation à chaud), suivre plutôt
+[PARCOURS_REGLE.md](PARCOURS_REGLE.md).
+
 Préparer avant : Eclipse ouvert, les configurations Phg2Xmi, Politique2Moteur, Acceleo et ServeurAnalyse
 déjà créées (JDK 21), `git status` propre.
 

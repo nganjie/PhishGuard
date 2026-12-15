@@ -8,6 +8,9 @@ Plateforme de détection des URL de phishing en temps réel, pilotée par les mo
 | [`phishguard-idm/`](phishguard-idm/README.md) | Chaîne IDM (Ecore + OCL, Xtext, ATL, Acceleo) exécutée dans Eclipse, et moteur de détection `phishguard-engine` |
 | [`phishguard-backend/`](phishguard-backend/README.md) | API Spring Boot : analyse, alertes en direct, versions de politique rechargées à chaud, PostgreSQL |
 
+Parcours complet d'une règle, de la proposition de l'analyste à sa mise en service :
+[`phishguard-idm/docs/PARCOURS_REGLE.md`](phishguard-idm/docs/PARCOURS_REGLE.md).
+
 ## Construire et tester
 
 Java 21 et Maven 3.9 :
